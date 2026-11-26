@@ -48,14 +48,38 @@ variable "image" {
   description = "The image in ECR to deploy"
 }
 
+locals {
+  # Memory (MiB) Fargate allows for each CPU value (CPU units).
+  # https://docs.aws.amazon.com/AmazonECS/latest/developerguide/fargate-tasks-services.html
+  fargate_memory_mib = {
+    "256"   = [512, 1024, 2048]
+    "512"   = range(1024, 4096 + 1, 1024)
+    "1024"  = range(2048, 8192 + 1, 1024)
+    "2048"  = range(4096, 16384 + 1, 1024)
+    "4096"  = range(8192, 30720 + 1, 1024)
+    "8192"  = range(16384, 61440 + 1, 4096)
+    "16384" = range(32768, 122880 + 1, 8192)
+  }
+}
+
 variable "cpu" {
   type        = string
   description = "The amount of CPU to provision in the ECS task."
+
+  validation {
+    condition     = contains(keys(local.fargate_memory_mib), tostring(var.cpu))
+    error_message = "cpu must be one of ${join(", ", keys(local.fargate_memory_mib))}."
+  }
 }
 
 variable "memory" {
   type        = string
   description = "The amount of memory to provision in the ECS task."
+
+  validation {
+    condition     = try(contains(lookup(local.fargate_memory_mib, tostring(var.cpu), []), tonumber(var.memory)), false)
+    error_message = "memory ${var.memory} is not available with cpu ${var.cpu} on Fargate."
+  }
 }
 
 variable "readonly_root_filesystem" {

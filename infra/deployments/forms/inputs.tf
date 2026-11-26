@@ -90,6 +90,11 @@ variable "root_domain" {
   description = "The root domain under which the environment will be deployed"
   type        = string
   nullable    = false
+
+  validation {
+    condition     = var.root_domain == "forms.service.gov.uk" || endswith(var.root_domain, ".forms.service.gov.uk")
+    error_message = "root_domain must be forms.service.gov.uk or a subdomain of it."
+  }
 }
 
 variable "additional_dns_records" {
