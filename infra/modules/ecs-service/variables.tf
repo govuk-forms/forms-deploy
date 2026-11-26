@@ -157,6 +157,21 @@ variable "scaling_rules" {
     scale_in_cooldown                           = number
     scale_out_cooldown                          = number
   })
+
+  validation {
+    condition     = var.scaling_rules.min_capacity > 0
+    error_message = "scaling_rules.min_capacity must be greater than zero, so the service always has a task running."
+  }
+
+  validation {
+    condition     = var.scaling_rules.min_capacity % 3 == 0 && var.scaling_rules.max_capacity % 3 == 0
+    error_message = "scaling_rules.min_capacity and max_capacity must be whole numbers divisible by 3, so tasks spread evenly over three availability zones."
+  }
+
+  validation {
+    condition     = var.scaling_rules.max_capacity >= var.scaling_rules.min_capacity
+    error_message = "scaling_rules.max_capacity must be greater than or equal to min_capacity."
+  }
 }
 
 variable "vpc_id" {
