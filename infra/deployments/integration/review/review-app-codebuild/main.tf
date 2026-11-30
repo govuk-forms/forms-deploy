@@ -26,8 +26,21 @@ resource "aws_iam_role_policy" "codebuild" {
 data "aws_iam_policy_document" "codebuild" {
   # CodeConnections for GitHub access
   statement {
-    actions   = ["codeconnections:GetConnectionToken", "codeconnections:GetConnection"]
+    actions   = ["codeconnections:GetConnection"]
     resources = [var.codeconnection_arn]
+  }
+
+  # CodeBuild clones with the role's token. Without the condition it works
+  # against every repository the GitHub app reaches, not just this app's.
+  statement {
+    actions   = ["codeconnections:GetConnectionToken"]
+    resources = [var.codeconnection_arn]
+
+    condition {
+      test     = "StringEquals"
+      variable = "codeconnections:FullRepositoryId"
+      values   = [trimprefix(var.github_repository, "https://github.com/")]
+    }
   }
 
   # CloudWatch Logs
