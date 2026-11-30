@@ -88,8 +88,6 @@ Dependabot keeps actions, bundler, npm and the Terraform providers up to date. [
 
 The hosted Mend Renovate GitHub app runs it. It runs on the app's schedule and starts when someone ticks a box in the Dependency Dashboard or in one of its pull requests. Nothing for it is deployed from this repo.
 
-The hosted app can't run post-upgrade commands. The `hcl2json` rule in `.github/renovate.json5` names `support/update-hcl2json-sha.sh`, which writes `HCL2JSON_SHA256` after Renovate bumps `HCL2JSON_VERSION`. On the hosted app that step is skipped, so the hash is changed by hand on the pull request.
-
 ### Linting and Static Analysis
 
 [pre-commit](https://pre-commit.com/) runs checks on the Terraform code each time a developer runs `git commit`. The checks are defined within `forms-deploy/pre-commit-config.yaml` and include the following:

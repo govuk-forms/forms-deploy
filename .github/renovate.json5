@@ -15,13 +15,6 @@
       matchPackageNames: ["tmccombs/hcl2json"],
       groupName: "hcl2json",
       addLabels: ["tools"],
-      // The drift detection image checks the download against a hash, which
-      // has to move with the version. The runner allows this one command.
-      postUpgradeTasks: {
-        commands: ["./support/update-hcl2json-sha.sh {{{newVersion}}}"],
-        fileFilters: ["infra/modules/drift-detection/main.tf"],
-        executionMode: "branch",
-      },
     },
     { matchPackageNames: ["public.ecr.aws/codebuild/**"], groupName: "CodeBuild images" },
     // The pre-commit validator image. Renovate releases several times a day, so
