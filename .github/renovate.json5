@@ -24,10 +24,9 @@
       },
     },
     { matchPackageNames: ["public.ecr.aws/codebuild/**"], groupName: "CodeBuild images" },
-    // The runner image and the pre-commit validator image are one pin in two
-    // files. Renovate releases several times a day and each bump is a manual
-    // apply of deploy/tools, so take it in the first week of the month. Matched
-    // on the name in the file, because the lookup goes to Docker Hub.
+    // The pre-commit validator image. Renovate releases several times a day, so
+    // take it in the first week of the month. Matched on the name in the file,
+    // because the lookup goes to Docker Hub.
     {
       matchDepNames: ["ghcr.io/renovatebot/renovate"],
       groupName: "Renovate",
@@ -53,9 +52,6 @@
     // install, in the same version style as the other pins. The manager would
     // find them again under other names.
     { matchManagers: ["pre-commit"], matchDepTypes: ["pre-commit-golang", "pre-commit-python"], enabled: false },
-
-    // The Lambda runtime sets the Node major.
-    { matchManagers: ["mise"], matchDepNames: ["node"], matchUpdateTypes: ["major"], enabled: false },
 
     // A major release of these changes what the checks report, so it should be
     // a deliberate change.
@@ -104,16 +100,6 @@
       depTypeTemplate: "image",
       depNameTemplate: "public.ecr.aws/aws-observability/aws-otel-collector",
       packageNameTemplate: "docker.io/amazon/aws-otel-collector",
-    },
-    {
-      managerFilePatterns: ["/^infra/modules/renovate/variables\\.tf$/"],
-      customType: "regex",
-      matchStrings: ["\"(?<depName>ghcr\\.io/renovatebot/renovate):(?<currentValue>[\\d.]+)@(?<currentDigest>sha256:[a-f0-9]{64})\""],
-      datasourceTemplate: "docker",
-      depTypeTemplate: "image",
-      // ghcr publishes no tag dates. Docker Hub has the same image with the same
-      // digests, so the lookup goes there and the pin stays on ghcr.
-      packageNameTemplate: "docker.io/renovate/renovate",
     },
     {
       // CodeBuild images are published to the public ECR "codebuild" namespace.
