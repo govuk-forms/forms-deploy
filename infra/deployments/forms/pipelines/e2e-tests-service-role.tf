@@ -14,7 +14,15 @@ resource "aws_iam_role" "e2e_service_role" {
   assume_role_policy = data.aws_iam_policy_document.e2e_service_role_assume_role.json
 }
 
+module "e2e_github_connection_access" {
+  source         = "../../../modules/github-connection-access"
+  connection_arn = var.codestar_connection_arn
+  repositories   = [module.github_repositories.e2e_tests]
+}
+
 data "aws_iam_policy_document" "e2e_service_role" {
+  source_policy_documents = [module.e2e_github_connection_access.policy_json]
+
   statement {
     sid    = "WriteLogs"
     effect = "Allow"
@@ -26,17 +34,6 @@ data "aws_iam_policy_document" "e2e_service_role" {
     resources = [
       "arn:aws:logs:eu-west-2:${data.aws_caller_identity.current.account_id}:log-group:codebuild/*-e2e-tests-${var.environment_name}:*"
     ]
-  }
-
-  statement {
-    sid    = "UseCodeStarConnection"
-    effect = "Allow"
-    actions = [
-      "codestar-connections:UseConnection",
-      "codestar-connections:GetConnection",
-      "codestar-connections:ListConnections"
-    ]
-    resources = [var.codestar_connection_arn]
   }
 
   statement {
