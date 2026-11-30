@@ -17,10 +17,10 @@ describe Printer do
   end
 
   it "prints a list of hashes as a table" do
-    expected =  "\e[1;34;49m\nTesting table\n\e[0m\n" \
-                "column_one  column_two  column_three\n" \
-                "1           2           3           \n" \
-                "4           5           6           \n"
+    expected = "\e[1;34;49m\nTesting table\n\e[0m\n" \
+               "column_one  column_two  column_three\n" \
+               "1           2           3           \n" \
+               "4           5           6           \n"
 
     expect { described_class.new.print_table "Testing table", data }.to output(expected).to_stdout
   end
