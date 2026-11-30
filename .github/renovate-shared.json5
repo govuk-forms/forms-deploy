@@ -46,8 +46,7 @@
     // Images on ECR and ghcr have no release dates, so the age check can't hold
     // them back and is turned off for them. These only get a pull request once
     // someone has checked the release date upstream and ticked the update in the
-    // dashboard. Renovate sets no renovate/stability-days status on these, so
-    // the label is how the release age check tells them from a missing status.
+    // dashboard. The label marks a pull request whose age was not checked.
     //
     // This matches the name Renovate looks an image up by. Images that we pull
     // from ECR or ghcr but look up on Docker Hub (see renovate.json5) are named
