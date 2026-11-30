@@ -105,7 +105,7 @@ jobs:
           set -e -u -o pipefail
           read -r -a range <<< "${DIFF}"
           if [[ $(git diff "${range[@]}" --name-only -- \
-            .mise.toml .tflint.hcl infra/checkov support/run-checkov.sh support/run-tflint.sh \
+            .mise.toml mise.lock .tflint.hcl infra/checkov support/run-checkov.sh support/run-tflint.sh \
             .github/workflows/terraform-ci.yml | wc -l) -eq 0 ]]; then
             echo "has-changes=false" >> "$GITHUB_OUTPUT"
           else

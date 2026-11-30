@@ -6,6 +6,7 @@ on:
       - "infra/shared/versions.tf"
       - "infra/scripts/upgrade_tf_version.sh"
       - ".mise.toml"
+      - "mise.lock"
       - ".github/workflows/update-provider-locks.yml"
 
 concurrency:

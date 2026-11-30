@@ -30,4 +30,6 @@ pre-commit = "4.7.0"
 tfupdate = "0.10.2"
 
 [settings]
+lockfile = true
+lockfile_platforms = ["linux-arm64", "linux-x64", "macos-arm64"]
 idiomatic_version_file_enable_tools = ["terraform", "ruby"]
