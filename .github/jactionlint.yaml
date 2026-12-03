@@ -6,3 +6,7 @@ rules:
     require-workflow-permissions: true
   mutable-runner-label: error
   cache-poisoning: error
+  unpinned-uses:
+    level: error
+    policies:
+      govuk-forms/forms-deploy: any
