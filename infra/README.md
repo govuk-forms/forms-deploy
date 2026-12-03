@@ -82,6 +82,12 @@ To recreate the `deploy` environment, apply the following roots:
 The `forms.service.gov.uk` domain is delegated to a Route53 Hosted Zone in our production environment. The `production` configuration of the `forms/account` root manages records to delegate the `dev.`, `staging.`, and `research.` subdomains to Route53 Hosted Zones in their respective environments. This is achieved by creating `NS` records within the production Hosted Zone which point to the name server addresses output when applying the `forms/account` root in each environment.
 
 
+### Renovate
+
+Dependabot keeps actions, bundler, npm and the Terraform providers up to date. [Renovate](https://docs.renovatebot.com/) handles the pins that are duplicated across files or repos and have to move together: Ruby, Alpine, Terraform, the tool versions and the pre-commit hooks. The shared rules are in `.github/renovate-shared.json5`, and each repo extends them with `github>govuk-forms/forms-deploy//.github/renovate-shared.json5`.
+
+The hosted Mend Renovate GitHub app runs it. It runs on the app's schedule and starts when someone ticks a box in the Dependency Dashboard or in one of its pull requests. Nothing for it is deployed from this repo.
+
 ### Linting and Static Analysis
 
 [pre-commit](https://pre-commit.com/) runs checks on the Terraform code each time a developer runs `git commit`. The checks are defined within `forms-deploy/pre-commit-config.yaml` and include the following:
