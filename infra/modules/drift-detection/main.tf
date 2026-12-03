@@ -24,11 +24,7 @@ locals {
       install = {
         commands = [
           "HCL2JSON_VERSION=\"v0.6.9\"",
-          "HCL2JSON_SHA256=\"b609e37094948c0b77cd8c6c0baaf8af2bd168c685c6e3334d671cc9692c34a5\"",
-          "curl https://github.com/tmccombs/hcl2json/releases/download/$${HCL2JSON_VERSION}/hcl2json_linux_amd64 -L -o hcl2json",
-          "echo \"$${HCL2JSON_SHA256}  hcl2json\" | sha256sum -c -",
-          "mv hcl2json /usr/local/bin/hcl2json",
-          "chmod +x /usr/local/bin/hcl2json",
+          "GOBIN=/usr/local/bin go install github.com/tmccombs/hcl2json@$${HCL2JSON_VERSION}",
           "hcl2json --version"
         ]
       }
@@ -66,7 +62,7 @@ resource "aws_codebuild_project" "drift_check" {
 
   environment {
     compute_type = "BUILD_GENERAL1_SMALL"
-    image        = "aws/codebuild/standard:8.0"
+    image        = "aws/codebuild/amazonlinux-x86_64-standard:6.0"
     type         = "LINUX_CONTAINER"
 
     environment_variable {
