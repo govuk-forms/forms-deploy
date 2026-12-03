@@ -10,6 +10,8 @@ workflows:
         - 'actions/checkout@v7.0.1'
         - 'jdx/mise-action@v5.5.0'
         - 'ruby/setup-ruby@v1.346.0'
+    '.github/workflows/guardrail_image_pins.yml':
+        - 'actions/checkout@v7.0.1'
     '.github/workflows/guardrail_matching_pentester_cidr_blocks.yml':
         - 'actions/checkout@v7.0.1'
         - 'jdx/mise-action@v5.5.0'
@@ -31,6 +33,7 @@ workflows:
         - 'actions/cache@v6.1.0'
         - 'actions/checkout@v7.0.1'
         - 'jdx/mise-action@v5.5.0'
+    '.github/workflows/rerun_failed_image_pin_checks.yml': []
     '.github/workflows/reusable-build-image.yml':
         - 'docker/build-push-action@v7.4.0'
         - 'docker/setup-buildx-action@v4.4.0'
