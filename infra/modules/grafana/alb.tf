@@ -79,7 +79,7 @@ resource "aws_lb_listener" "https" {
   load_balancer_arn = aws_lb.grafana.arn
   port              = "443"
   protocol          = "HTTPS"
-  ssl_policy        = "ELBSecurityPolicy-TLS13-1-2-2021-06"
+  ssl_policy        = "ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09"
   certificate_arn   = module.certificate.arn
 
   default_action {
