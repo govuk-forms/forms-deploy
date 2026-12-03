@@ -9,7 +9,7 @@ resource "aws_cloudwatch_metric_alarm" "submission_delivery_not_made_within_24_h
 A live submission in the ${var.environment} environment has an immediate delivery that has not been delivered more
 than 24 hours after the submission was made, or the metric that measures this has not been reported for 30 minutes.
 
-Follow the runbook to respond to this: RUNBOOK_URL_PLACEHOLDER
+Follow the runbook to respond to this: https://github.com/govuk-forms/forms-team/wiki/Runbooks#handle-submission-deliveries-not-made-within-24-hours
 
 Only close this Zendesk ticket when we get another Zendesk ticket to tell us that the alarm is in the OK state.
 EOF

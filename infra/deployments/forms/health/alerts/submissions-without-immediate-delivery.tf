@@ -9,7 +9,7 @@ resource "aws_cloudwatch_metric_alarm" "submissions_without_immediate_delivery" 
 There are one or more live submissions with no immediate delivery in the ${var.environment} environment, or the metric
 that counts them has not been reported for 30 minutes.
 
-Follow the runbook to respond to this: RUNBOOK_URL_PLACEHOLDER
+Follow the runbook to respond to this: https://github.com/govuk-forms/forms-team/wiki/Runbooks#handle-live-submissions-without-an-immediate-delivery
 
 Only close this Zendesk ticket when we get another Zendesk ticket to tell us that the alarm is in the OK state.
 EOF
