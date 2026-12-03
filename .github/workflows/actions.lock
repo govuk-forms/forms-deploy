@@ -38,6 +38,7 @@ workflows:
         - 'actions/checkout@v7.0.1'
     '.github/workflows/reusable-lint-workflows.yml':
         - 'actions/checkout@v7.0.1'
+        - 'github/gh-actions-lock@verify/v0.5.1'
         - 'jdx/jactionlint@v2.6.0'
     '.github/workflows/reusable-review_apps_on_pr_change.yml':
         - 'actions/checkout@v7.0.1'
@@ -106,6 +107,11 @@ dependencies:
         commit: 'sha1-2892aa5e19bbd11bc0cff5427e3b750a04d9e3c2'
         owner_id: 9919
         repo_id: 259445878
+    'github/gh-actions-lock@verify/v0.5.1':
+        ref: 'verify/v0.5.1'
+        commit: 'sha1-5fa07d19c267d19e29f4341f10fdf7f516375038'
+        owner_id: 9919
+        repo_id: 1217640442
     'jdx/jactionlint@v2.6.0':
         ref: 'v2.6.0'
         commit: 'sha1-72c00452809bcca05b8bc12acdcf15dd7a9c1c5e'

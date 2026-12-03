@@ -52,3 +52,15 @@ jobs:
           config-file: ${{ steps.shared.outputs.config }}
           strict-exit: true
           online: false
+
+  verify-lockfile:
+    runs-on: ubuntu-slim
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - name: Verify the actions lockfile
+        # Calling repositories that have no lockfile yet pass
+        if: hashFiles('.github/workflows/actions.lock') != ''
+        uses: github/gh-actions-lock@verify/v0.5.1
