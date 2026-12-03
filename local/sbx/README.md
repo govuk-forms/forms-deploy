@@ -165,7 +165,7 @@ To pick them up, delete the sandbox with `sbx env rm`, then run `sbx env run`.
 - The sandbox cannot use SSH, so inside the sandbox git rewrites GitHub
   remotes to HTTPS. The proxy adds your GitHub token to those requests.
 
-[claude-kit]: https://hub.docker.com/r/docker/sbx-kit-claude
+[claude-kit]: https://hub.docker.com/r/sbx/claude
 [kits]: https://docs.docker.com/ai/sandboxes/customize/use-kits/
 
 ## Troubleshooting

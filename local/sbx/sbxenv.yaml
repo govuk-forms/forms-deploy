@@ -14,11 +14,12 @@
 schemaVersion: "1"
 name: govuk-forms
 
-# The v3 Claude Code workload. `agent:` is the handle sbx derives from the
-# kit reference under kits:. Bump the tag to move to a newer Claude Code.
-agent: sbx-kit-claude
+# The v3 Claude Code workload, the same kit `sbx run claude` uses. `agent:`
+# is the name the kit under kits: declares. Bump the tag to move to a newer
+# Claude Code.
+agent: claude
 kits:
-  - docker.io/docker/sbx-kit-claude:2.1.296
+  - docker.io/sbx/claude:2.1.335
   # Claude Code through the team's model gateway (ai-gateway/)
   - ./ai-gateway
   # Ruby, Node, Postgres and Valkey for the apps (forms-dev/)
