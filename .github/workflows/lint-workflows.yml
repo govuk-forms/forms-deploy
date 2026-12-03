@@ -3,16 +3,6 @@ name: "Lint Workflows"
 on:
   pull_request:
     branches: [main]
-    paths:
-      - '.github/workflows/*.yml'
-      - '.github/workflows/*.yaml'
-      - '.github/workflows/actions.lock'
-      - '.github/dependabot.yml'
-      - '.github/dependabot.yaml'
-      - '**/action.yml'
-      - '**/action.yaml'
-      - '.github/jactionlint.yaml'
-      - '.github/jactionlint.yml'
   merge_group:
   schedule:
     # Catches a locked tag re-pointed upstream, which no change here would trigger
