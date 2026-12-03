@@ -35,7 +35,7 @@ jobs:
       # The script comes from main for the other repos. In forms-deploy itself it
       # comes from the commit being run, so a pull request tests its own version.
       - name: Checkout the digest script from forms-deploy
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        uses: actions/checkout@v7.0.1
         with:
           repository: govuk-forms/forms-deploy
           ref: ${{ github.repository == 'govuk-forms/forms-deploy' && github.sha || 'main' }}
