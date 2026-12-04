@@ -25,7 +25,7 @@ jobs:
     name: Report pins across the forms repos
     steps:
       - name: Checkout code
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        uses: actions/checkout@v7.0.1
 
       # The repos are public, so the workflow's own token can read them.
       - name: Compare the pins

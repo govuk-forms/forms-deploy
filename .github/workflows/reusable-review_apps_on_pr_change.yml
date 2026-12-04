@@ -25,15 +25,15 @@ jobs:
 
     steps:
       - name: Configure AWS credentials
-        uses: aws-actions/configure-aws-credentials@45666896f5d8e0f10ae255413f3a4cdd03bdc8f5 # v6.3.1
+        uses: aws-actions/configure-aws-credentials@v6.3.1
         with:
           role-to-assume: arn:aws:iam::${{ inputs.aws-account-number }}:role/review-github-actions-${{ inputs.app-name }}
           aws-region: ${{ inputs.aws-region }}
       - name: Log in to Amazon ECR
-        uses: aws-actions/amazon-ecr-login@7290e214a610b32bc0eef81748948b6d466a8783 # v2.2.0
+        uses: aws-actions/amazon-ecr-login@v2.2.0
 
       - name: Checkout code
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        uses: actions/checkout@v7.0.1
 
       - name: Generate container image URI
         id: generate_image_uri
@@ -48,19 +48,19 @@ jobs:
           echo "URI=${BASE_URI}-${HEAD_SHA}-$(date +%s)" >> "$GITHUB_OUTPUT"
 
       - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@594f3bf4285d9ea8dc53c9a0c9c4092420091003 # v4.4.0
+        uses: docker/setup-buildx-action@v4.4.0
         with:
           cache-binary: false
 
       - name: Build
-        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        uses: docker/build-push-action@v7.4.0
         with:
           push: true
           tags: ${{ steps.generate_image_uri.outputs.URI }}
 
       - name: Deploy review app via CodeBuild
         id: codebuild
-        uses: aws-actions/aws-codebuild-run-build@7e46c3fa1c1f217e26a73712796b1f78938b534b # v1.0.19
+        uses: aws-actions/aws-codebuild-run-build@v1.0.19
         with:
           project-name: review-${{ inputs.app-name }}-deploy
           env-vars-for-codebuild: |

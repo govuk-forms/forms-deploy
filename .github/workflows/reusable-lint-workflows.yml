@@ -17,11 +17,60 @@ permissions:
   contents: read
 
 jobs:
+  changes:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 10
+    outputs:
+      workflows-changed: ${{ steps.check.outputs.changed }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 75
+          persist-credentials: false
+      - name: Check for workflow changes
+        id: check
+        env:
+          EVENT: ${{ github.event_name }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+          MERGE_GROUP_BASE: ${{ github.event.merge_group.base_sha }}
+          MERGE_GROUP_HEAD: ${{ github.event.merge_group.head_sha }}
+        run: |
+          set -e -u -o pipefail
+          case "${EVENT}" in
+            pull_request) from="${PR_BASE}" to="${PR_HEAD}" ;;
+            merge_group) from="${MERGE_GROUP_BASE}" to="${MERGE_GROUP_HEAD}" ;;
+            *)
+              # A scheduled run is there to catch a locked tag re-pointed
+              # upstream, which no change in the repository shows
+              echo "changed=true" >> "$GITHUB_OUTPUT"
+              exit 0
+              ;;
+          esac
+
+          # A base outside the fetched history can't be compared, so every
+          # check runs rather than guessing
+          if ! git cat-file -e "${from}^{commit}" 2> /dev/null; then
+            echo "Can't find ${from}, so treating everything as changed"
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          if git diff --name-only "${from}...${to}" \
+            | grep -E '^\.github/(workflows/([^/]+\.ya?ml|actions\.lock)|dependabot\.ya?ml|jactionlint\.ya?ml)$|(^|/)action\.ya?ml$'; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "No workflow files have changed."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          fi
+
   jactionlint:
+    needs: changes
+    if: needs.changes.outputs.workflows-changed == 'true'
     runs-on: ubuntu-slim
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@v7.0.1
       - name: Write the shared rules
         id: shared
         if: hashFiles('.github/jactionlint.yaml', '.github/jactionlint.yml') == ''
@@ -46,9 +95,40 @@ jobs:
         # This runs in the calling repository, so its own
         # .github/jactionlint.yaml or .yml decides the rules. Without one,
         # the file written above applies.
-        uses: jdx/jactionlint@72c00452809bcca05b8bc12acdcf15dd7a9c1c5e # v2.6.0
+        uses: jdx/jactionlint@v2.6.0
         with:
           version: ${{ env.JACTIONLINT_VERSION }}
           config-file: ${{ steps.shared.outputs.config }}
           strict-exit: true
           online: false
+
+  verify-lockfile:
+    needs: changes
+    if: needs.changes.outputs.workflows-changed == 'true'
+    runs-on: ubuntu-slim
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - name: Verify the actions lockfile
+        # Calling repositories that have no lockfile yet pass
+        if: hashFiles('.github/workflows/actions.lock') != ''
+        uses: github/gh-actions-lock@verify/v0.5.1
+
+  report:
+    # The one job to make a required check. The others are skipped when no
+    # workflow file changed, and a skipped job counts as a pass.
+    name: Workflow checks
+    needs: [changes, jactionlint, verify-lockfile]
+    if: ${{ always() }}
+    runs-on: ubuntu-slim
+    timeout-minutes: 10
+    steps:
+      - name: Fail if a check did not pass
+        if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')
+        env:
+          RESULTS: ${{ toJSON(needs.*.result) }}
+        run: |
+          echo "A check did not pass: ${RESULTS}"
+          exit 1
