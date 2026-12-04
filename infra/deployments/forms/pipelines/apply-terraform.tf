@@ -82,7 +82,7 @@ resource "aws_codepipeline" "apply_terroform" {
 
       configuration = {
         ConnectionArn        = var.codestar_connection_arn
-        FullRepositoryId     = "govuk-forms/forms-deploy"
+        FullRepositoryId     = module.github_repositories.deploy
         BranchName           = var.apply-terraform.pipeline_trigger == "GIT" ? var.apply-terraform.git_source_branch : "main"
         DetectChanges        = var.apply-terraform.pipeline_trigger == "GIT"
         OutputArtifactFormat = "CODEBUILD_CLONE_REF"
@@ -100,7 +100,7 @@ resource "aws_codepipeline" "apply_terroform" {
 
       configuration = {
         ConnectionArn    = var.codestar_connection_arn
-        FullRepositoryId = "govuk-forms/forms-e2e-tests"
+        FullRepositoryId = module.github_repositories.e2e_tests
         BranchName       = "main"
         # TODO: we should version this repository appropriately, so we can pick specific versions
         # https://trello.com/c/CboxmYA2/3452-version-forms-e2e-tests-so-we-can-pick-specific-versions

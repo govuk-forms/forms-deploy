@@ -133,7 +133,7 @@ resource "aws_codepipeline" "deploy_product_pages_container" {
 
       configuration = {
         ConnectionArn    = var.codestar_connection_arn
-        FullRepositoryId = "govuk-forms/forms-e2e-tests"
+        FullRepositoryId = module.github_repositories.e2e_tests
         BranchName       = "main"
         # TODO: we should version this repository appropriately, so we can pick specific versions
         # https://trello.com/c/CboxmYA2/3452-version-forms-e2e-tests-so-we-can-pick-specific-versions
