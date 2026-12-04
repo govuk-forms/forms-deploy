@@ -162,7 +162,7 @@ resource "aws_lb_listener" "listener" {
   load_balancer_arn = aws_lb.alb.arn
   port              = "443"
   protocol          = "HTTPS"
-  ssl_policy        = "ELBSecurityPolicy-TLS-1-2-2017-01"
+  ssl_policy        = "ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09"
   certificate_arn   = module.acm_certicate_with_validation.arn
 
   default_action {
@@ -200,7 +200,7 @@ resource "aws_lb_listener" "internal_https_listener" {
   load_balancer_arn = aws_lb.internal_alb.arn
   port              = "443"
   protocol          = "HTTPS"
-  ssl_policy        = "ELBSecurityPolicy-TLS-1-2-2017-01"
+  ssl_policy        = "ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09"
   certificate_arn   = module.acm_certicate_with_validation.arn
 
   default_action {
