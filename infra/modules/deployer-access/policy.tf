@@ -311,9 +311,13 @@ locals {
 
   # The pipelines the deployer role runs only fetch these repositories.
   deployer_source_repositories = [
-    "govuk-forms/forms-deploy",
-    "govuk-forms/forms-e2e-tests",
+    module.github_repositories.deploy,
+    module.github_repositories.e2e_tests,
   ]
+}
+
+module "github_repositories" {
+  source = "../well-known/github-repositories"
 }
 
 data "aws_iam_policy_document" "code" {
