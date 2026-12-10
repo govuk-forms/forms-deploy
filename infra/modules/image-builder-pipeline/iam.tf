@@ -1,6 +1,14 @@
 data "aws_caller_identity" "current" {}
 
+module "github_connection_access" {
+  source         = "../github-connection-access"
+  connection_arn = var.codestar_connection_arn
+  repositories   = [var.source_repository]
+}
+
 data "aws_iam_policy_document" "codepipeline" {
+  source_policy_documents = [module.github_connection_access.policy_json]
+
   statement {
     actions   = ["cloudwatch:*"]
     resources = ["arn:aws:logs:eu-west-2:${data.aws_caller_identity.current.account_id}:log-group:/aws/codebuild/*"]
@@ -12,20 +20,6 @@ data "aws_iam_policy_document" "codepipeline" {
       module.docker_build.arn,
     ]
     effect = "Allow"
-  }
-  statement {
-    actions = [
-      "codestar-connections:UseConnection",
-      "codestar-connections:GetConnection",
-      "codestar-connections:ListConnections"
-    ]
-    resources = [var.codestar_connection_arn]
-    effect    = "Allow"
-  }
-  statement {
-    actions   = ["codecommit:Get*", "codecommit:Describe*", "codecommit:GitPull"]
-    resources = [var.codestar_connection_arn]
-    effect    = "Allow"
   }
   statement {
     actions   = ["s3:*"]
