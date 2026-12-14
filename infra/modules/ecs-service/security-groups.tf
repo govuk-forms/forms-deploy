@@ -95,3 +95,34 @@ resource "aws_security_group_rule" "egress_to_internet" {
   cidr_blocks       = ["0.0.0.0/0"]
   security_group_id = aws_security_group.baseline.id
 }
+
+locals {
+  service_connect_server = try(var.service_connect.server, null)
+  service_connect_client_security_group_ids = toset(
+    local.service_connect_server != null ? local.service_connect_server.allowed_client_security_group_ids : []
+  )
+}
+
+resource "aws_security_group_rule" "ingress_from_service_connect_clients" {
+  for_each = local.service_connect_client_security_group_ids
+
+  description              = "Permit inbound from Service Connect clients to the proxy"
+  type                     = "ingress"
+  from_port                = local.service_connect_server.ingress_port
+  to_port                  = local.service_connect_server.ingress_port
+  protocol                 = "tcp"
+  source_security_group_id = each.value
+  security_group_id        = aws_security_group.baseline.id
+}
+
+resource "aws_security_group_rule" "service_connect_client_egress" {
+  for_each = local.service_connect_client_security_group_ids
+
+  description              = "Permit outbound to the ${var.application} Service Connect proxy"
+  type                     = "egress"
+  from_port                = local.service_connect_server.ingress_port
+  to_port                  = local.service_connect_server.ingress_port
+  protocol                 = "tcp"
+  source_security_group_id = aws_security_group.baseline.id
+  security_group_id        = each.value
+}
