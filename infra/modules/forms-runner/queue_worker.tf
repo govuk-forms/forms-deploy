@@ -215,6 +215,11 @@ resource "aws_ecs_service" "queue_worker" {
   launch_type      = "FARGATE"
   platform_version = "1.4.0"
 
+  deployment_circuit_breaker {
+    enable   = true
+    rollback = true
+  }
+
   lifecycle {
     prevent_destroy = true # ECS services cannot be destructively replaced without downtime. This helps to avoid accidentally doing so.
   }
