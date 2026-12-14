@@ -9,7 +9,7 @@ workflows:
     '.github/workflows/forms-cli.yml':
         - 'actions/checkout@v7.0.1'
         - 'jdx/mise-action@v5.5.0'
-        - 'ruby/setup-ruby@v1.346.0'
+        - 'ruby/setup-ruby@v1.348.0'
     '.github/workflows/guardrail_matching_pentester_cidr_blocks.yml':
         - 'actions/checkout@v7.0.1'
         - 'jdx/mise-action@v5.5.0'
@@ -26,34 +26,34 @@ workflows:
     '.github/workflows/pipeline-visualiser.yml':
         - 'actions/checkout@v7.0.1'
         - 'jdx/mise-action@v5.5.0'
-        - 'ruby/setup-ruby@v1.346.0'
+        - 'ruby/setup-ruby@v1.348.0'
     '.github/workflows/pre-commit.yml':
         - 'actions/cache@v6.1.0'
         - 'actions/checkout@v7.0.1'
         - 'jdx/mise-action@v5.5.0'
     '.github/workflows/reusable-build-image.yml':
         - 'docker/build-push-action@v7.4.0'
-        - 'docker/setup-buildx-action@v4.4.0'
+        - 'docker/setup-buildx-action@v4.4.1'
     '.github/workflows/reusable-ci-digest.yml':
         - 'actions/checkout@v7.0.1'
     '.github/workflows/reusable-lint-workflows.yml':
         - 'actions/checkout@v7.0.1'
         - 'github/gh-actions-lock@verify/v0.5.1'
-        - 'jdx/jactionlint@v2.7.0'
+        - 'jdx/jactionlint@v2.7.1'
     '.github/workflows/reusable-review_apps_on_pr_change.yml':
         - 'actions/checkout@v7.0.1'
         - 'aws-actions/amazon-ecr-login@v2.2.0'
         - 'aws-actions/aws-codebuild-run-build@v1.0.19'
         - 'aws-actions/configure-aws-credentials@v6.3.2'
         - 'docker/build-push-action@v7.4.0'
-        - 'docker/setup-buildx-action@v4.4.0'
+        - 'docker/setup-buildx-action@v4.4.1'
     '.github/workflows/reusable-review_apps_on_pr_close.yml':
         - 'aws-actions/aws-codebuild-run-build@v1.0.19'
         - 'aws-actions/configure-aws-credentials@v6.3.2'
     '.github/workflows/ruby-ci.yml':
         - 'actions/checkout@v7.0.1'
         - 'jdx/mise-action@v5.5.0'
-        - 'ruby/setup-ruby@v1.346.0'
+        - 'ruby/setup-ruby@v1.348.0'
     '.github/workflows/shell-ci.yml':
         - 'actions/checkout@v7.0.1'
     '.github/workflows/team-review-requests.yml': []
@@ -97,9 +97,9 @@ dependencies:
         commit: 'sha1-c3c9e263c25d99ce0380d002d59b67737d91b0dc'
         owner_id: 5429470
         repo_id: 241092383
-    'docker/setup-buildx-action@v4.4.0':
-        ref: 'v4.4.0'
-        commit: 'sha1-594f3bf4285d9ea8dc53c9a0c9c4092420091003'
+    'docker/setup-buildx-action@v4.4.1':
+        ref: 'v4.4.1'
+        commit: 'sha1-f87e5991a6d7451dcb8d9637bfbc97413f497069'
         owner_id: 5429470
         repo_id: 288485773
     'github/codeql-action@2892aa5e19bbd11bc0cff5427e3b750a04d9e3c2':
@@ -112,9 +112,9 @@ dependencies:
         commit: 'sha1-5fa07d19c267d19e29f4341f10fdf7f516375038'
         owner_id: 9919
         repo_id: 1217640442
-    'jdx/jactionlint@v2.7.0':
-        ref: 'v2.7.0'
-        commit: 'sha1-1342457921f4894b882889c5beaa42ff39d417e4'
+    'jdx/jactionlint@v2.7.1':
+        ref: 'v2.7.1'
+        commit: 'sha1-78d575f30adb2ba976bff105df28d1c152f2b14e'
         owner_id: 216188
         repo_id: 1404951382
         uses:
@@ -129,8 +129,8 @@ dependencies:
         commit: 'sha1-b37b5c112f8d22338922dd1e226709de7f9bd5af'
         owner_id: 503614
         repo_id: 616477572
-    'ruby/setup-ruby@v1.346.0':
-        ref: 'v1.346.0'
-        commit: 'sha1-13841a643d859a0b8166ebb0211afbf488121be4'
+    'ruby/setup-ruby@v1.348.0':
+        ref: 'v1.348.0'
+        commit: 'sha1-7eaac3fe3108dfb746bef3a3c1a21344d57923c7'
         owner_id: 210414
         repo_id: 231208785
