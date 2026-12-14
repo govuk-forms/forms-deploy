@@ -95,6 +95,14 @@ output "ecs_events_role_arn" {
   value = module.environment.ecs_events_role_arn
 }
 
+output "service_connect_namespace_arn" {
+  value = module.environment.service_connect_namespace_arn
+}
+
+output "forms_admin_service_connect_clients_security_group_id" {
+  value = module.environment.forms_admin_service_connect_clients_security_group_id
+}
+
 output "private_internal_zone_id" {
   value = module.environment.private_internal_zone_id
 }
