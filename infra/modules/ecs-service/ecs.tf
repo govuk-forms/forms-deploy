@@ -14,6 +14,9 @@ locals {
   adot_log_group_name    = "/aws/ecs/${var.application}-${var.env_name}/adot-collector"
   task_definition_family = "${var.env_name}_${var.application}"
 
+  # Service Connect refers to the container's port by this name
+  port_name = "http"
+
   image = var.image == null ? data.aws_ecs_container_definition.active_container[0].image : var.image
 
   # When OpenTelemetry is enabled, calculate total resources needed
@@ -92,9 +95,11 @@ locals {
     readonlyRootFilesystem = var.readonly_root_filesystem
     portMappings = [
       {
+        name          = local.port_name,
         hostPort      = var.container_port,
         protocol      = "tcp",
         containerPort = var.container_port,
+        appProtocol   = "http",
       }
     ],
     systemControls = [],
@@ -238,8 +243,32 @@ resource "aws_ecs_service" "app_service" {
 
   network_configuration {
     subnets          = local.ecs_service_network_configuration.subnets
-    security_groups  = local.ecs_service_network_configuration.securityGroups
+    security_groups  = concat(local.ecs_service_network_configuration.securityGroups, var.additional_security_group_ids)
     assign_public_ip = local.ecs_service_network_configuration.assignPublicIp
+  }
+
+  dynamic "service_connect_configuration" {
+    for_each = var.service_connect != null ? [var.service_connect] : []
+
+    content {
+      enabled   = true
+      namespace = service_connect_configuration.value.namespace_arn
+
+      dynamic "service" {
+        for_each = service_connect_configuration.value.server != null ? [service_connect_configuration.value.server] : []
+
+        content {
+          port_name             = local.port_name
+          discovery_name        = service.value.discovery_name
+          ingress_port_override = service.value.ingress_port
+
+          client_alias {
+            dns_name = service.value.discovery_name
+            port     = 80
+          }
+        }
+      }
+    }
   }
 
   depends_on = [
