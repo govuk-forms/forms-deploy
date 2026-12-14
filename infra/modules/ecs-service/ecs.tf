@@ -211,6 +211,11 @@ resource "aws_ecs_service" "app_service" {
   launch_type      = "FARGATE"
   platform_version = "1.4.0"
 
+  deployment_circuit_breaker {
+    enable   = true
+    rollback = true
+  }
+
   load_balancer {
     target_group_arn = aws_lb_target_group.tg.arn
     container_name   = var.application
