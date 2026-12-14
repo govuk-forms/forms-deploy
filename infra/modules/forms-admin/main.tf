@@ -43,6 +43,12 @@ locals {
   }
   container_port = 3000
 
+  # The Service Connect proxy listens on its own port, so that load balancer
+  # traffic reaches the app on container_port without passing through it
+  service_connect_port = 3443
+
+  # Clients call forms-admin at http://forms-admin through Service Connect
+  service_connect_discovery_name = "forms-admin"
 }
 
 module "common_values" {
@@ -118,6 +124,15 @@ module "ecs_service" {
   ecs_cluster_arn                  = var.ecs_cluster_arn
   cloudfront_secret                = var.cloudfront_secret
 
+  service_connect = {
+    namespace_arn = var.service_connect_namespace_arn
+    server = {
+      discovery_name                    = local.service_connect_discovery_name
+      ingress_port                      = local.service_connect_port
+      allowed_client_security_group_ids = var.service_connect_client_security_group_ids
+    }
+  }
+
   kinesis_subscription_role_arn = var.kinesis_subscription_role_arn
 
   scaling_rules = {
@@ -153,6 +168,12 @@ module "ecs_service" {
     {
       name  = "SETTINGS__FORMS_RUNNER__URL",
       value = var.runner_base_url
+    },
+    {
+      # Rails rejects requests for hosts it doesn't recognise, and clients
+      # calling through Service Connect send the discovery name as the host
+      name  = "ALLOWED_HOST_PATTERNS",
+      value = local.service_connect_discovery_name
     },
     {
       name  = "SETTINGS__AUTH_PROVIDER",

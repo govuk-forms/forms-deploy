@@ -162,6 +162,16 @@ variable "internal_alb_listener_arn" {
   description = "The ARN of the internal load balancer listener to which forms-admin will be attached"
 }
 
+variable "service_connect_namespace_arn" {
+  type        = string
+  description = "The ARN of the Cloud Map namespace in which forms-admin serves its API through ECS Service Connect"
+}
+
+variable "service_connect_client_security_group_ids" {
+  type        = list(string)
+  description = "Security groups whose tasks may call forms-admin through ECS Service Connect"
+}
+
 variable "cloudfront_secret" {
   type        = string
   description = "The secret header value that CloudFront sends to verify requests"
