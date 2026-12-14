@@ -83,4 +83,9 @@ module "forms_runner" {
   queue_worker_capacity                              = var.forms_runner_settings.queue_worker_capacity
   disable_builtin_solidqueue_worker                  = var.forms_runner_settings.disable_builtin_solidqueue_worker
   kinesis_subscription_role_arn                      = data.terraform_remote_state.account.outputs.kinesis_subscription_role_arn
+
+  service_connect_namespace_arn = data.terraform_remote_state.forms_environment.outputs.service_connect_namespace_arn
+  service_connect_client_security_group_ids = [
+    data.terraform_remote_state.forms_environment.outputs.forms_admin_service_connect_clients_security_group_id,
+  ]
 }

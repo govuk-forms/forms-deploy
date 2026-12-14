@@ -200,6 +200,16 @@ variable "internal_alb_listener_arn" {
   description = "The ARN of the internal load balancer listener to which forms-runner will be attached for internal communication"
 }
 
+variable "service_connect_namespace_arn" {
+  type        = string
+  description = "The ARN of the Cloud Map namespace that forms-runner and its queue worker join, so they can call other services through ECS Service Connect"
+}
+
+variable "service_connect_client_security_group_ids" {
+  type        = list(string)
+  description = "Security groups that allow the tasks of forms-runner and its queue worker to call other services through ECS Service Connect"
+}
+
 variable "send_logs_to_cyber" {
   type        = bool
   description = "Whether logs should be sent to cyber"

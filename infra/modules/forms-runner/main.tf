@@ -101,6 +101,11 @@ module "ecs_service" {
   ecs_cluster_arn                  = var.ecs_cluster_arn
   cloudfront_secret                = var.cloudfront_secret
 
+  service_connect = {
+    namespace_arn = var.service_connect_namespace_arn
+  }
+  additional_security_group_ids = var.service_connect_client_security_group_ids
+
   kinesis_subscription_role_arn = var.kinesis_subscription_role_arn
 
   scaling_rules = {
