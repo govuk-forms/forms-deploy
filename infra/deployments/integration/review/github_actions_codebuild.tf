@@ -5,15 +5,15 @@ locals {
   github_actions_apps = {
     "forms-admin" = {
       ecr_repository_arn = module.forms_admin_container_repo.arn
-      github_repository  = "govuk-forms/forms-admin"
+      github_repository  = module.github_repositories.admin
     }
     "forms-runner" = {
       ecr_repository_arn = module.forms_runner_container_repo.arn
-      github_repository  = "govuk-forms/forms-runner"
+      github_repository  = module.github_repositories.runner
     }
     "forms-product-page" = {
       ecr_repository_arn = module.forms_product_page_container_repo.arn
-      github_repository  = "govuk-forms/forms-product-page"
+      github_repository  = module.github_repositories.product_page
     }
   }
 }

@@ -28,7 +28,7 @@ resource "aws_codepipeline" "deploy_pipeline_visualiser" {
 
       configuration = {
         ConnectionArn        = var.codestar_connection_arn
-        FullRepositoryId     = "govuk-forms/forms-deploy"
+        FullRepositoryId     = module.github_repositories.deploy
         BranchName           = var.pipeline_source_branch
         DetectChanges        = true
         OutputArtifactFormat = "CODEBUILD_CLONE_REF"
