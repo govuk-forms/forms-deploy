@@ -25,7 +25,7 @@ jactionlint = "v2.7.0"
 tflint = "v0.64.0"
 # Installed from PyPI rather than as the standalone binary, which takes ~13s to start.
 # Keep in step with the checkov pin in .pre-commit-config.yaml.
-"pipx:checkov" = "3.4.6"
+"pipx:checkov" = "3.4.14"
 pre-commit = "4.7.0"
 tfupdate = "0.10.2"
 
