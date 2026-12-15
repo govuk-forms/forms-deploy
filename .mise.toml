@@ -22,7 +22,7 @@ jactionlint = "v2.7.1"
 # Keep in step with the tflint pin in .pre-commit-config.yaml. The annotation is
 # there because Renovate's mise manager would drop the v.
 # renovate: datasource=github-releases depName=terraform-linters/tflint depType=tools
-tflint = "v0.64.0"
+tflint = "v0.66.0"
 # Installed from PyPI rather than as the standalone binary, which takes ~13s to start.
 # Keep in step with the checkov pin in .pre-commit-config.yaml.
 "pipx:checkov" = "3.4.14"

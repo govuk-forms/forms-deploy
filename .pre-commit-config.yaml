@@ -37,7 +37,7 @@ repos:
         # Keep in step with the tflint pin in .mise.toml.
         additional_dependencies:
           # renovate: datasource=github-releases depName=terraform-linters/tflint depType=tools
-          - github.com/terraform-linters/tflint@v0.64.0
+          - github.com/terraform-linters/tflint@v0.66.0
         files: ^(infra/|\.tflint\.hcl$)
         pass_filenames: true
         entry: ./support/run-tflint.sh
