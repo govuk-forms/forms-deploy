@@ -41,6 +41,7 @@ jobs:
       - name: Initialise mise and cache `hcl2json`
         uses: jdx/mise-action@v5.6.0
         with:
+          cache_save: ${{ github.ref == 'refs/heads/main' }}
           install_args: hcl2json
 
       - name: Set Ruby version
@@ -86,6 +87,7 @@ jobs:
       - name: Set up hcl2json
         uses: jdx/mise-action@v5.6.0
         with:
+          cache_save: ${{ github.ref == 'refs/heads/main' }}
           install_args: hcl2json
 
       - name: "Install Ruby and gems in ${{matrix.spec_target}}"
