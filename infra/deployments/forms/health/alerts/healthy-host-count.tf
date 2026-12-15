@@ -6,6 +6,8 @@ resource "aws_cloudwatch_metric_alarm" "healthy_host_alarms" {
     Less than ${var.minimum_healthy_host_count} healthy instances of ${each.value.name}
 
     Check the application logs and ECS event logs to understand why the task stopped
+
+    Runbook: https://github.com/govuk-forms/forms-team/wiki/Runbooks
   EOF
 
   comparison_operator = "LessThanThreshold"

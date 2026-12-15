@@ -2,7 +2,7 @@ resource "aws_cloudwatch_metric_alarm" "lb_target_group_response_time" {
   for_each = data.aws_lb_target_group.target_groups
 
   alarm_name          = "alb_target_group_response_time_${each.value.name}"
-  alarm_description   = "${each.value.name} p95 response time is in excess of 1s"
+  alarm_description   = "${each.value.name} p95 response time is in excess of 1s. Runbook: https://github.com/govuk-forms/forms-team/wiki/Runbooks"
   comparison_operator = "GreaterThanThreshold"
   evaluation_periods  = 2
   namespace           = "AWS/ApplicationELB"

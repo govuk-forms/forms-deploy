@@ -39,8 +39,8 @@ module "runner_scheduled_smoke_tests" {
     ${var.scheduled_smoke_tests_settings.forms_runner_url}/form/${var.scheduled_smoke_tests_settings.form_id}. There may be an
     intermittent issue so continue to next step regardless
     - Check the application logs for errors.
-    - If this is not a false alarm, begin an incident and follow the incident response at
-    https://github.com/govuk-forms/forms-team/wiki/Incident-Response.
+    - If this is not a false alarm, follow the runbook at
+    https://github.com/govuk-forms/forms-team/wiki/Runbooks
     EOF
   codebuild_environment_variables = {
     SETTINGS__FORMS_RUNNER__URL    = var.scheduled_smoke_tests_settings.forms_runner_url,

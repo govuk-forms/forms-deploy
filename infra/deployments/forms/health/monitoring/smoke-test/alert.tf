@@ -20,7 +20,7 @@ resource "aws_cloudwatch_metric_alarm" "failing" {
 
 resource "aws_cloudwatch_metric_alarm" "not_running" {
   alarm_name          = "${var.test_name}-not-running"
-  alarm_description   = "${var.test_name} in ${var.environment} are not running. Investigate to get the tests running again."
+  alarm_description   = "${var.test_name} in ${var.environment} are not running. Runbook: https://github.com/govuk-forms/forms-team/wiki/Runbooks"
   comparison_operator = "LessThanThreshold"
   evaluation_periods  = 2
   namespace           = "AWS/CodeBuild"

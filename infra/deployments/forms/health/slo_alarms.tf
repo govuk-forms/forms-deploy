@@ -128,6 +128,8 @@ resource "aws_cloudwatch_composite_alarm" "slo_burn_rate_fast_alarms" {
 
     Treat as a likely live incident.
 
+    Runbook: https://github.com/govuk-forms/forms-team/wiki/Runbooks
+
     Environment: ${var.environment_name}
 EOF
   alarm_rule        = "ALARM(slo-burn-rate-${each.value.slo_name}-fast-1hour) AND ALARM(slo-burn-rate-${each.value.slo_name}-fast-5min)"
