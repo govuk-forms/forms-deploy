@@ -23,6 +23,7 @@ locals {
     phases = {
       install = {
         commands = [
+          # renovate: datasource=github-releases depName=tmccombs/hcl2json depType=tools
           "HCL2JSON_VERSION=\"v0.6.9\"",
           "GOBIN=/usr/local/bin go install github.com/tmccombs/hcl2json@$${HCL2JSON_VERSION}",
           "hcl2json --version"
