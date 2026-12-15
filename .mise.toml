@@ -8,7 +8,7 @@ go = "1.25.3"
 # mise's minimum_release_age filter rejects "latest" whenever the newest
 # upstream commit is under 24h old. Find newer versions at
 # https://proxy.golang.org/github.com/hashicorp/terraform-config-inspect/@latest
-"go:github.com/hashicorp/terraform-config-inspect" = "v0.0.0-20260709150029-2fb54c236733"
+"go:github.com/hashicorp/terraform-config-inspect" = "v0.0.0-20260904064934-75d64de68c31"
 # Keep in step with HCL2JSON_VERSION in
 # infra/modules/drift-detection/main.tf. The annotation is there because
 # Renovate's mise manager would drop the v.
