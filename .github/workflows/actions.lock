@@ -42,7 +42,7 @@ workflows:
     '.github/workflows/reusable-lint-workflows.yml':
         - 'actions/checkout@v7.0.1'
         - 'github/gh-actions-lock@verify/v0.5.1'
-        - 'jdx/jactionlint@v2.7.0'
+        - 'jdx/jactionlint@v2.7.1'
     '.github/workflows/reusable-review_apps_on_pr_change.yml':
         - 'actions/checkout@v7.0.1'
         - 'aws-actions/amazon-ecr-login@v2.2.0'
@@ -115,9 +115,9 @@ dependencies:
         commit: 'sha1-5fa07d19c267d19e29f4341f10fdf7f516375038'
         owner_id: 9919
         repo_id: 1217640442
-    'jdx/jactionlint@v2.7.0':
-        ref: 'v2.7.0'
-        commit: 'sha1-1342457921f4894b882889c5beaa42ff39d417e4'
+    'jdx/jactionlint@v2.7.1':
+        ref: 'v2.7.1'
+        commit: 'sha1-78d575f30adb2ba976bff105df28d1c152f2b14e'
         owner_id: 216188
         repo_id: 1404951382
         uses:
