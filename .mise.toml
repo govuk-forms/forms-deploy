@@ -27,7 +27,7 @@ tflint = "v0.64.0"
 # Keep in step with the checkov pin in .pre-commit-config.yaml.
 "pipx:checkov" = "3.4.14"
 pre-commit = "4.7.0"
-tfupdate = "0.10.2"
+tfupdate = "0.10.3"
 
 [settings]
 idiomatic_version_file_enable_tools = ["terraform", "ruby"]
