@@ -42,7 +42,7 @@ environmental_settings = {
     "@visitbritain.org"
   ]
   forms_product_page_support_url           = "https://www.forms.service.gov.uk/support"
-  rds_maintenance_window                   = "wed:04:00-wed:04:30"
+  rds_maintenance_window                   = "mon:04:00-mon:04:30"
   rds_minimum_capacity_acus                = 2
   rds_maxium_capacity_acus                 = 10
   rds_force_ssl_connections                = true
