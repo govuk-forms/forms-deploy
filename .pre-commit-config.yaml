@@ -66,7 +66,7 @@ repos:
         language: docker_image
         # Looked up on Docker Hub, because ghcr has no release dates.
         # renovate: datasource=docker depName=ghcr.io/renovatebot/renovate packageName=docker.io/renovate/renovate depType=image
-        entry: --entrypoint renovate-config-validator ghcr.io/renovatebot/renovate:44.199.2 --strict
+        entry: --entrypoint renovate-config-validator ghcr.io/renovatebot/renovate:44.264.1 --strict
         files: ^\.github/renovate.*\.json5$
         pass_filenames: true
 
