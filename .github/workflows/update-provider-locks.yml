@@ -30,7 +30,7 @@ jobs:
           ref: ${{ github.head_ref }}
 
       - name: Install `tfupdate` with mise
-        uses: jdx/mise-action@v5.5.0
+        uses: jdx/mise-action@v5.6.0
         with:
           install_args: tfupdate
 
