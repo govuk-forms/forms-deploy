@@ -91,7 +91,7 @@ jobs:
         # .github/jactionlint.yaml or .yml decides the rules. Without one,
         # the file written above applies. The action installs the jactionlint
         # version it is pinned at.
-        uses: jdx/jactionlint@v2.7.0
+        uses: jdx/jactionlint@v2.7.1
         with:
           config-file: ${{ steps.shared.outputs.config }}
           strict-exit: true

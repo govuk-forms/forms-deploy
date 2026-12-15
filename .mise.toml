@@ -18,7 +18,7 @@ hcl2json = "v0.6.9"
 # action in .github/workflows/reusable-lint-workflows.yml. The annotation is
 # there because Renovate's mise manager would drop the v.
 # renovate: datasource=github-releases depName=jdx/jactionlint depType=tools
-jactionlint = "v2.7.0"
+jactionlint = "v2.7.1"
 # Keep in step with the tflint pin in .pre-commit-config.yaml. The annotation is
 # there because Renovate's mise manager would drop the v.
 # renovate: datasource=github-releases depName=terraform-linters/tflint depType=tools
