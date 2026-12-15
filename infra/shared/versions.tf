@@ -7,15 +7,15 @@ terraform {
     }
     aws = {
       source  = "hashicorp/aws"
-      version = "6.74.0"
+      version = "6.75.0"
     }
     awscc = {
       source  = "hashicorp/awscc"
-      version = "1.111.0"
+      version = "1.112.0"
     }
     auth0 = {
       source  = "auth0/auth0"
-      version = "1.63.0"
+      version = "1.64.0"
     }
     random = {
       source  = "hashicorp/random"
