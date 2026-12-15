@@ -18,8 +18,6 @@ workflows:
     '.github/workflows/guardrail_matching_pentester_email_addresses.yml':
         - 'actions/checkout@v7.0.1'
         - 'jdx/mise-action@v5.6.0'
-    '.github/workflows/guardrail_tf_version_upgrade.yml':
-        - 'actions/checkout@v7.0.1'
     '.github/workflows/guardrail_unique_job_names.yml':
         - 'actions/checkout@v7.0.1'
     '.github/workflows/guardrail_versions_in_sync.yml':
