@@ -26,3 +26,6 @@ GOV.UK Forms repo, so keep them general and keep this file at this path.
 - Don't mention AI tooling in pull request descriptions.
 - Don't describe fixes as security or vulnerability issues in public pull
   requests. Describe what the code now enforces.
+- Before asking for review, and after any push that changes scope, reread the
+  description and make it match the diff: what changed, what it leaves out, and
+  any figures it quotes.
