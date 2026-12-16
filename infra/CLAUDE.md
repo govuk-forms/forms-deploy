@@ -15,3 +15,7 @@
   `load_balancer` block (an `aws_lb_listener`, or an `aws_lb_listener_rule` when
   the service sits behind one), and the `aws_iam_role_policy`
   for a Firehose stream or Lambda that references only the role ARN.
+
+- Read an output that another root has only just started exporting with
+  `try(data.terraform_remote_state.<root>.outputs.<name>, <default>)`, so `plan`
+  works before that root is applied.
