@@ -9,7 +9,7 @@ workflows:
     '.github/workflows/forms-cli.yml':
         - 'actions/checkout@v7.0.1'
         - 'jdx/mise-action@v5.6.0'
-        - 'ruby/setup-ruby@v1.348.0'
+        - 'ruby/setup-ruby@v1.349.0'
     '.github/workflows/guardrail_image_pins.yml':
         - 'actions/checkout@v7.0.1'
     '.github/workflows/guardrail_matching_pentester_cidr_blocks.yml':
@@ -28,7 +28,7 @@ workflows:
     '.github/workflows/pipeline-visualiser.yml':
         - 'actions/checkout@v7.0.1'
         - 'jdx/mise-action@v5.6.0'
-        - 'ruby/setup-ruby@v1.348.0'
+        - 'ruby/setup-ruby@v1.349.0'
     '.github/workflows/pre-commit.yml':
         - 'actions/cache@v6.1.0'
         - 'actions/checkout@v7.0.1'
@@ -45,7 +45,7 @@ workflows:
         - 'jdx/jactionlint@v2.7.1'
     '.github/workflows/reusable-review_apps_on_pr_change.yml':
         - 'actions/checkout@v7.0.1'
-        - 'aws-actions/amazon-ecr-login@v2.2.0'
+        - 'aws-actions/amazon-ecr-login@v2.2.1'
         - 'aws-actions/aws-codebuild-run-build@v1.0.19'
         - 'aws-actions/configure-aws-credentials@v6.3.2'
         - 'docker/build-push-action@v7.4.0'
@@ -56,7 +56,7 @@ workflows:
     '.github/workflows/ruby-ci.yml':
         - 'actions/checkout@v7.0.1'
         - 'jdx/mise-action@v5.6.0'
-        - 'ruby/setup-ruby@v1.348.0'
+        - 'ruby/setup-ruby@v1.349.0'
     '.github/workflows/shell-ci.yml':
         - 'actions/checkout@v7.0.1'
     '.github/workflows/team-review-requests.yml': []
@@ -80,9 +80,9 @@ dependencies:
         commit: 'sha1-3d3c42e5aac5ba805825da76410c181273ba90b1'
         owner_id: 44036562
         repo_id: 197814629
-    'aws-actions/amazon-ecr-login@v2.2.0':
-        ref: 'v2.2.0'
-        commit: 'sha1-7290e214a610b32bc0eef81748948b6d466a8783'
+    'aws-actions/amazon-ecr-login@v2.2.1':
+        ref: 'v2.2.1'
+        commit: 'sha1-4e2d8e39d7a39068ab482ed3757ebcfbe06f5e47'
         owner_id: 57468012
         repo_id: 220389860
     'aws-actions/aws-codebuild-run-build@v1.0.19':
@@ -132,8 +132,8 @@ dependencies:
         commit: 'sha1-b37b5c112f8d22338922dd1e226709de7f9bd5af'
         owner_id: 503614
         repo_id: 616477572
-    'ruby/setup-ruby@v1.348.0':
-        ref: 'v1.348.0'
-        commit: 'sha1-7eaac3fe3108dfb746bef3a3c1a21344d57923c7'
+    'ruby/setup-ruby@v1.349.0':
+        ref: 'v1.349.0'
+        commit: 'sha1-d04e0ade5751d863a3a446549819cebffb0a6973'
         owner_id: 210414
         repo_id: 231208785
