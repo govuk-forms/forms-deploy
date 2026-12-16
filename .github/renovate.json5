@@ -11,11 +11,7 @@
     { matchPackageNames: ["terraform-linters/tflint"], groupName: "tflint", addLabels: ["tools"] },
     { matchPackageNames: ["checkov"], groupName: "checkov", addLabels: ["tools"] },
     { matchPackageNames: ["jdx/jactionlint"], groupName: "jactionlint", addLabels: ["tools"] },
-    {
-      matchPackageNames: ["tmccombs/hcl2json"],
-      groupName: "hcl2json",
-      addLabels: ["tools"],
-    },
+    { matchPackageNames: ["tmccombs/hcl2json"], addLabels: ["tools"] },
     { matchPackageNames: ["public.ecr.aws/codebuild/**"], groupName: "CodeBuild images" },
     // The pre-commit validator image. Renovate releases several times a day, so
     // take it in the first week of the month. Matched on the name in the file,
@@ -39,7 +35,7 @@
     // The mise manager drops the v from these pins, which would no longer match
     // the ones in pre-commit and Terraform. The annotations in .mise.toml cover
     // them instead.
-    { matchManagers: ["mise"], matchDepNames: ["tflint", "hcl2json", "jactionlint"], enabled: false },
+    { matchManagers: ["mise"], matchDepNames: ["tflint", "jactionlint"], enabled: false },
 
     // The annotations in .pre-commit-config.yaml cover the tools that hooks
     // install, in the same version style as the other pins. The manager would
