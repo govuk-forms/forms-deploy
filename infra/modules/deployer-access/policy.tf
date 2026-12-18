@@ -719,9 +719,10 @@ data "aws_iam_policy_document" "iam_pipelines" {
     effect = "Allow"
     resources = [
       "arn:aws:iam::${var.account_id}:role/${var.environment_name}-lambda-pipeline-invoker",
-      "arn:aws:iam::${var.account_id}:role/${var.environment_name}-lambda-paused-pipeline-invoker"
+      "arn:aws:iam::${var.account_id}:role/${var.environment_name}-lambda-paused-pipeline-invoker",
+      "arn:aws:iam::${var.account_id}:role/${var.environment_name}-webhook-test-receiver"
     ]
-    sid = "ManagePipelineInvokerRoles"
+    sid = "ManageLambdaRoles"
   }
 
   statement {
@@ -994,6 +995,7 @@ data "aws_iam_policy_document" "lambda" {
   statement {
     actions = [
       "lambda:*Function",
+      "lambda:*FunctionUrlConfig",
       "lambda:*Permission",
       "lambda:PutFunctionConcurrency",
       "lambda:TagResource",
