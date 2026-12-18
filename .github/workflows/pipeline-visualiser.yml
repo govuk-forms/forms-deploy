@@ -43,6 +43,7 @@ jobs:
       - name: Initialise mise
         uses: jdx/mise-action@v5.6.0
         with:
+          cache_save: ${{ github.ref == 'refs/heads/main' }}
           install: false
       - name: Determine Ruby version
         id: determine-ruby-version

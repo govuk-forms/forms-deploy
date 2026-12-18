@@ -32,6 +32,7 @@ jobs:
       - name: Install `tfupdate` with mise
         uses: jdx/mise-action@v5.6.0
         with:
+          cache_save: ${{ github.ref == 'refs/heads/main' }}
           install_args: tfupdate
 
       - name: Run lock update script

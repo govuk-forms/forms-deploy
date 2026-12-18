@@ -33,6 +33,7 @@ jobs:
       - name: Initialise mise
         uses: jdx/mise-action@v5.6.0
         with:
+          cache_save: ${{ github.ref == 'refs/heads/main' }}
           github_token: ${{ secrets.MISE_PAT }} # As this is a private repo, we can get API rate limit issues. Use a PAT to avoid this. (The token needs no special permissions.)
           install_args: go go:github.com/hashicorp/terraform-config-inspect
 
@@ -209,6 +210,7 @@ jobs:
       - name: Initialise mise
         uses: jdx/mise-action@v5.6.0
         with:
+          cache_save: ${{ github.ref == 'refs/heads/main' }}
           github_token: ${{ secrets.MISE_PAT }}
           install_args: terraform
 
@@ -233,6 +235,7 @@ jobs:
       - name: Initialise mise
         uses: jdx/mise-action@v5.6.0
         with:
+          cache_save: ${{ github.ref == 'refs/heads/main' }}
           github_token: ${{ secrets.MISE_PAT }}
           install_args: terraform
 
@@ -259,6 +262,7 @@ jobs:
       - name: Initialise mise
         uses: jdx/mise-action@v5.6.0
         with:
+          cache_save: ${{ github.ref == 'refs/heads/main' }}
           github_token: ${{ secrets.MISE_PAT }}
           install_args: tflint
 
@@ -293,6 +297,7 @@ jobs:
       - name: Initialise mise
         uses: jdx/mise-action@v5.6.0
         with:
+          cache_save: ${{ github.ref == 'refs/heads/main' }}
           github_token: ${{ secrets.MISE_PAT }}
           install_args: pipx:checkov
 
