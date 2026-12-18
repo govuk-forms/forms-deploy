@@ -40,7 +40,7 @@ environmental_settings = {
     "@acas.org.uk",
     "@nsandi.com",
     "@visitbritain.org",
-    "@icba.org.uk"
+    "@ibca.org.uk"
   ]
   forms_product_page_support_url           = "https://www.forms.service.gov.uk/support"
   rds_maintenance_window                   = "mon:04:00-mon:04:30"
