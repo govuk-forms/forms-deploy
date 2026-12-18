@@ -39,7 +39,8 @@ environmental_settings = {
     "@dhsc.egresscloud.com",
     "@acas.org.uk",
     "@nsandi.com",
-    "@visitbritain.org"
+    "@visitbritain.org",
+    "@icba.org.uk"
   ]
   forms_product_page_support_url           = "https://www.forms.service.gov.uk/support"
   rds_maintenance_window                   = "wed:04:00-wed:04:30"
