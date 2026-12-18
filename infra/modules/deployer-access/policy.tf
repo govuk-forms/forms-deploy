@@ -358,6 +358,11 @@ data "aws_iam_policy_document" "code" {
       variable = "codeconnections:FullRepositoryId"
       values   = local.deployer_source_repositories
     }
+    condition {
+      test     = "StringEquals"
+      variable = "codeconnections:ProviderPermissionsRequired"
+      values   = ["read_only"]
+    }
     sid = "UseConnectionToFetchRepos"
   }
 
@@ -369,6 +374,11 @@ data "aws_iam_policy_document" "code" {
       test     = "StringEquals"
       variable = "codestar-connections:FullRepositoryId"
       values   = local.deployer_source_repositories
+    }
+    condition {
+      test     = "StringEquals"
+      variable = "codestar-connections:ProviderPermissionsRequired"
+      values   = ["read_only"]
     }
     sid = "UseConnectionToFetchReposLegacy"
   }
