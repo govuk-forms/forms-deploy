@@ -5,314 +5,223 @@ echo "=== Drift Detection for ${DEPLOYMENT_NAME} ==="
 echo "Timestamp: $(date -Iseconds)"
 echo ""
 
-# Clone repository (full history needed to compare against stored SHAs)
 echo "Cloning repository: ${GIT_REPOSITORY_URL}"
-git clone --single-branch --branch "${GIT_BRANCH}" "${GIT_REPOSITORY_URL}" /tmp/repo
+git clone --depth 1 --single-branch --branch "${GIT_BRANCH}" "${GIT_REPOSITORY_URL}" /tmp/repo
 cd /tmp/repo || exit
 
-CURRENT_SHA=$(git rev-parse HEAD)
-echo "Current HEAD: ${CURRENT_SHA}"
+echo "Current HEAD: $(git rev-parse HEAD)"
 echo ""
 
-# Function to build module dependency tree for a given terraform directory
-# Returns absolute paths to all local module dependencies (recursive)
-function build_module_dependency_tree() {
-    local target_dir="$1"
+# The build log is readable by anyone with CodeBuild access. A plan holds
+# attribute values, including secrets, so it is never printed: only resource
+# addresses and actions are.
 
-    # Use associative array to track seen modules (deduplication)
-    declare -A seen_modules
-    declare -a module_queue
-    declare -a dependencies
+function install_terraform() {
+    local version
+    version="$(tr -d '[:space:]' <.terraform-version)"
 
-    # Extract local module sources from a directory
-    function extract_module_sources() {
-        local dir="$1"
-        local temp_json
+    if command -v terraform >/dev/null 2>&1 && [ "$(terraform version -json | jq -r .terraform_version)" = "${version}" ]; then
+        echo "Terraform ${version} already installed"
+        return
+    fi
 
-        # Find all .tf files that contain module blocks
-        local tf_files
-        tf_files=$(grep -l 'module[[:space:]]*"' "$dir"/*.tf 2>/dev/null || true)
+    echo "Installing Terraform ${version}"
+    local base="https://releases.hashicorp.com/terraform/${version}"
+    local zip="terraform_${version}_linux_amd64.zip"
+    local workdir
+    workdir="$(mktemp -d)"
 
-        [ -z "$tf_files" ] && return
-
-        # Process each file
-        while IFS= read -r tf_file; do
-            [ -z "$tf_file" ] && continue
-
-            # Convert HCL to JSON
-            temp_json=$(mktemp)
-            if ! hcl2json "$tf_file" >"$temp_json"; then
-                rm -f "$temp_json"
-                continue
-            fi
-
-            # Extract module sources using jq
-            # Only process local modules (relative paths starting with . or /)
-            local sources
-            sources=$(jq -r '
-                .module // {} |
-                to_entries[] |
-                .value[] |
-                .source // empty |
-                select(startswith("./") or startswith("../") or startswith("/"))
-            ' "$temp_json" 2>/dev/null || true)
-
-            rm -f "$temp_json"
-
-            if [ -n "$sources" ]; then
-                while IFS= read -r source; do
-                    [ -z "$source" ] && continue
-
-                    # Resolve relative path to absolute path
-                    local abs_source
-                    abs_source="$(cd "$dir" && cd "$source" && pwd 2>/dev/null || echo "")"
-
-                    [ -z "$abs_source" ] && continue
-                    [ ! -d "$abs_source" ] && continue
-
-                    echo "$abs_source"
-                done <<<"$sources"
-            fi
-        done <<<"$tf_files"
-    }
-
-    # Add a module to the queue if not already seen
-    function enqueue_module() {
-        local module_path="$1"
-
-        if [ -z "${seen_modules[$module_path]:-}" ]; then
-            seen_modules[$module_path]=1
-            module_queue+=("$module_path")
-        fi
-    }
-
-    # Find all modules directly used by target directory
-    local initial_modules
-    initial_modules=$(extract_module_sources "$target_dir")
-
-    [ -z "$initial_modules" ] && return
-
-    # Initialize queue with direct dependencies
-    while IFS= read -r module_path; do
-        [ -z "$module_path" ] && continue
-        enqueue_module "$module_path"
-    done <<<"$initial_modules"
-
-    # Process queue with breadth-first search
-    while [ ${#module_queue[@]} -gt 0 ]; do
-        # Dequeue first element
-        local current_module="${module_queue[0]}"
-        module_queue=("${module_queue[@]:1}")
-
-        # Add to dependencies list
-        dependencies+=("$current_module")
-
-        # Find modules used by this module
-        local child_modules
-        child_modules=$(extract_module_sources "$current_module")
-
-        if [ -n "$child_modules" ]; then
-            while IFS= read -r child_module; do
-                [ -z "$child_module" ] && continue
-                enqueue_module "$child_module"
-            done <<<"$child_modules"
-        fi
-    done
-
-    # Output results
-    for dep in "${dependencies[@]}"; do
-        echo "$dep"
-    done
+    curl --fail --location --silent --show-error "${base}/${zip}" -o "${workdir}/${zip}"
+    curl --fail --location --silent --show-error "${base}/terraform_${version}_SHA256SUMS" -o "${workdir}/SHA256SUMS"
+    (cd "${workdir}" && grep " ${zip}\$" SHA256SUMS | sha256sum -c -)
+    unzip -q -o "${workdir}/${zip}" -d /usr/local/bin terraform
+    rm -rf "${workdir}"
+    terraform version
 }
 
-# Get list of all roots for this deployment
-echo "=== Querying SSM parameters for ${DEPLOYMENT_NAME} roots ==="
-SSM_PREFIX="/terraform/last_applied/${DEPLOYMENT_NAME}/"
+# Lists "<actions> <address>" for every resource the plan would touch. Data
+# source reads and plain no-ops are not changes, but a pending import or move
+# is a no-op that still needs an apply.
+function summarise_plan() {
+    local plan_file="$1"
+    terraform -chdir="$2" show -json "${plan_file}" | jq -r '
+        .resource_changes // []
+        | map(select(
+            (.change.actions != ["no-op"] and .change.actions != ["read"])
+            or .change.importing != null
+            or .previous_address != null))
+        | map(
+            (.change.actions | join("/")) as $actions
+            | (if $actions != "no-op" then $actions
+               elif .change.importing != null then "import"
+               else "move" end) + " " + .address)
+        | sort
+        | .[]'
+}
 
-# Track results
-TOTAL_ROOTS=0
-UP_TO_DATE_COUNT=0
-DRIFT_DETECTED_COUNT=0
-MISSING_SHA_COUNT=0
-DRIFTED_ROOTS=()
+install_terraform
+echo ""
 
-# Check each root
-while IFS= read -r PARAM_NAME; do
-    [ -z "$PARAM_NAME" ] && continue
-    TOTAL_ROOTS=$((TOTAL_ROOTS + 1))
+# Roots are the directories with a site.tf. This leaves out tfvars/ and the
+# helper directories nested inside roots.
+ROOTS=()
+for site_file in "infra/deployments/${DEPLOYMENT_NAME}"/*/site.tf; do
+    [ -e "${site_file}" ] || continue
+    ROOTS+=("$(basename "$(dirname "${site_file}")")")
+done
 
-    # Extract root path from parameter name
-    # /terraform/last_applied/deploy/account -> deploy/account
-    ROOT_PATH="${PARAM_NAME#/terraform/last_applied/}"
-
-    echo "--- Checking: ${ROOT_PATH} ---"
-
-    # Get stored SHA from SSM (extract sha field from JSON blob)
-    STORED_SHA=$(aws ssm get-parameter --name "${PARAM_NAME}" --query 'Parameter.Value' --output text 2>/dev/null | jq -r '.sha' 2>/dev/null || echo "")
-
-    if [ -z "$STORED_SHA" ]; then
-        echo "  ❌ MISSING: No SHA stored in SSM"
-        MISSING_SHA_COUNT=$((MISSING_SHA_COUNT + 1))
-        DRIFTED_ROOTS+=("${ROOT_PATH} (no SHA)")
-        echo ""
-        continue
-    fi
-
-    echo "  Stored SHA: ${STORED_SHA}"
-
-    # Check if SHA exists in repo
-    if ! git cat-file -e "${STORED_SHA}" 2>/dev/null; then
-        echo "  ⚠️  WARNING: Stored SHA not found in repository"
-        DRIFT_DETECTED_COUNT=$((DRIFT_DETECTED_COUNT + 1))
-        DRIFTED_ROOTS+=("${ROOT_PATH} (SHA not in repo)")
-        echo ""
-        continue
-    fi
-
-    # Check if directory has changed since stored SHA
-    ROOT_DIR="infra/deployments/${ROOT_PATH}"
-
-    if [ ! -d "${ROOT_DIR}" ]; then
-        echo "  ⚠️  WARNING: Directory does not exist: ${ROOT_DIR}"
-        DRIFT_DETECTED_COUNT=$((DRIFT_DETECTED_COUNT + 1))
-        DRIFTED_ROOTS+=("${ROOT_PATH} (dir missing)")
-        echo ""
-        continue
-    fi
-
-    # Check for changes between stored SHA and current HEAD
-    # Includes the root directory AND its module dependencies
-
-    # Build list of module dependencies for this root
-    echo "  Building module dependency tree..."
-    DEPENDENT_MODULES=$(build_module_dependency_tree "$ROOT_DIR" 2>/dev/null || echo "")
-
-    # Build git pathspec array: root dir + dependent modules
-    PATHSPEC_ARRAY=("${ROOT_DIR}")
-    if [ -n "$DEPENDENT_MODULES" ]; then
-        while IFS= read -r module_path; do
-            [ -z "$module_path" ] && continue
-            PATHSPEC_ARRAY+=("${module_path}")
-        done <<<"$DEPENDENT_MODULES"
-    fi
-
-    # Ignore changes to .terraform.lock.hcl files - provider version bumps
-    # don't change the shape of our infra, so they shouldn't trigger drift.
-    ROOT_CHANGES=$(git diff --name-only "${STORED_SHA}..HEAD" -- "${ROOT_DIR}" | grep -v '\.terraform\.lock\.hcl$' || true)
-
-    MODULE_CHANGES=""
-    if [ ${#PATHSPEC_ARRAY[@]} -gt 1 ]; then
-        # Get changes from module paths only (skip first element which is ROOT_DIR)
-        MODULE_PATHS=("${PATHSPEC_ARRAY[@]:1}")
-        MODULE_CHANGES=$(git diff --name-only "${STORED_SHA}..HEAD" -- "${MODULE_PATHS[@]}" 2>/dev/null | grep -v '\.terraform\.lock\.hcl$' || true)
-    fi
-
-    if [ -z "$ROOT_CHANGES" ] && [ -z "$MODULE_CHANGES" ]; then
-        echo "  ✅ UP TO DATE: No changes detected"
-        UP_TO_DATE_COUNT=$((UP_TO_DATE_COUNT + 1))
-    else
-        echo "  ⚠️  DRIFT DETECTED: Changes found since last apply"
-
-        if [ -n "$ROOT_CHANGES" ]; then
-            echo "  Changed files in root:"
-            while IFS= read -r file; do
-                echo "    - ${file}"
-            done <<<"$ROOT_CHANGES"
-        fi
-
-        if [ -n "$MODULE_CHANGES" ]; then
-            echo "  Changed files in dependent modules:"
-            while IFS= read -r file; do
-                echo "    - ${file}"
-            done <<<"$MODULE_CHANGES"
-        fi
-
-        DRIFT_DETECTED_COUNT=$((DRIFT_DETECTED_COUNT + 1))
-        DRIFTED_ROOTS+=("${ROOT_PATH}")
-    fi
-
-    echo ""
-done < <(aws ssm describe-parameters \
-    --parameter-filters "Key=Name,Option=BeginsWith,Values=${SSM_PREFIX}" \
-    --query 'Parameters[].Name' \
-    --output text | tr '\t' '\n')
-
-# Check if any parameters were found
-if [ ${TOTAL_ROOTS} -eq 0 ]; then
-    echo "ERROR: No SSM parameters found for deployment: ${DEPLOYMENT_NAME}"
+if [ ${#ROOTS[@]} -eq 0 ]; then
+    echo "ERROR: No Terraform roots found for deployment: ${DEPLOYMENT_NAME}"
     exit 1
 fi
 
-echo ""
+MAX_RESOURCES_LISTED=10
+TOTAL_ROOTS=${#ROOTS[@]}
+CLEAN_COUNT=0
+DRIFT_DETECTED_COUNT=0
+ERROR_COUNT=0
+DRIFTED_ROOTS_LIST=""
+FIRST_DRIFTED_ROOT=""
 
-# Print summary
+WORK_DIR="$(mktemp -d)"
+
+for ROOT in "${ROOTS[@]}"; do
+    ROOT_PATH="${DEPLOYMENT_NAME}/${ROOT}"
+    ROOT_DIR="infra/deployments/${ROOT_PATH}"
+    PLAN_FILE="${WORK_DIR}/${ROOT}.tfplan"
+    PLAN_LOG="${WORK_DIR}/${ROOT}.log"
+
+    echo "--- Checking: ${ROOT_PATH} ---"
+
+    rc=0
+    DRIFT_PLAN_FILE="${PLAN_FILE}" TF_IN_AUTOMATION=1 TF_CLI_ARGS="-no-color" \
+        ./support/invoke-terraform.sh -a drift-plan -d "${DEPLOYMENT_NAME}" -e "${DEPLOYMENT_NAME}" -r "${ROOT}" \
+        >"${PLAN_LOG}" 2>&1 || rc=$?
+
+    case "${rc}" in
+    0)
+        echo "  ✅ NO DRIFT: Infrastructure matches the code"
+        CLEAN_COUNT=$((CLEAN_COUNT + 1))
+        ;;
+    2)
+        # The root has drifted whether or not the summary works, so a failed
+        # summary must not stop the notification going out.
+        CHANGES="$(summarise_plan "${PLAN_FILE}" "${ROOT_DIR}" 2>>"${PLAN_LOG}")" || CHANGES="could not summarise plan"
+        echo "  ⚠️  DRIFT DETECTED: Plan has changes"
+        DRIFT_DETECTED_COUNT=$((DRIFT_DETECTED_COUNT + 1))
+        if [ -z "${FIRST_DRIFTED_ROOT}" ]; then
+            FIRST_DRIFTED_ROOT="${ROOT_PATH}"
+        fi
+
+        DRIFTED_ROOTS_LIST="${DRIFTED_ROOTS_LIST}- ${ROOT_PATH}"$'\n'
+        if [ -z "${CHANGES}" ]; then
+            echo "    (output changes only)"
+            DRIFTED_ROOTS_LIST="${DRIFTED_ROOTS_LIST}  - output changes only"$'\n'
+        else
+            while IFS= read -r line; do
+                echo "    - ${line}"
+            done <<<"${CHANGES}"
+
+            while IFS= read -r line; do
+                DRIFTED_ROOTS_LIST="${DRIFTED_ROOTS_LIST}  - ${line}"$'\n'
+            done < <(head -n "${MAX_RESOURCES_LISTED}" <<<"${CHANGES}")
+
+            TOTAL_CHANGES="$(wc -l <<<"${CHANGES}")"
+            if [ "${TOTAL_CHANGES}" -gt "${MAX_RESOURCES_LISTED}" ]; then
+                DRIFTED_ROOTS_LIST="${DRIFTED_ROOTS_LIST}  - and $((TOTAL_CHANGES - MAX_RESOURCES_LISTED)) more"$'\n'
+            fi
+        fi
+        ;;
+    *)
+        echo "  ❌ ERROR: terraform exited ${rc}"
+        # The error heading and the file and line it points at. Diagnostics can
+        # quote source and attribute values, so the rest is not printed.
+        grep -E '^(Error:|  on .+ line [0-9]+)' "${PLAN_LOG}" | cut -c1-300 | head -n 10 | sed 's/^/    /' || true
+        ERROR_COUNT=$((ERROR_COUNT + 1))
+        DRIFTED_ROOTS_LIST="${DRIFTED_ROOTS_LIST}- ${ROOT_PATH} (plan failed)"$'\n'
+        ;;
+    esac
+
+    rm -f "${PLAN_FILE}"
+    echo ""
+done
+
+DRIFTED_ROOTS_LIST="${DRIFTED_ROOTS_LIST%$'\n'}"
+
 echo "==================================================================="
 echo "=== DRIFT DETECTION SUMMARY ==="
 echo "==================================================================="
 echo "Deployment:        ${DEPLOYMENT_NAME}"
 echo "Total roots:       ${TOTAL_ROOTS}"
-echo "Up to date:        ${UP_TO_DATE_COUNT}"
+echo "No drift:          ${CLEAN_COUNT}"
 echo "Drift detected:    ${DRIFT_DETECTED_COUNT}"
-echo "Missing SHA:       ${MISSING_SHA_COUNT}"
+echo "Plan errors:       ${ERROR_COUNT}"
 echo ""
 
-if [ ${DRIFT_DETECTED_COUNT} -gt 0 ] || [ ${MISSING_SHA_COUNT} -gt 0 ]; then
-    echo "⚠️  ATTENTION REQUIRED: ${#DRIFTED_ROOTS[@]} root(s) need review:"
-    for ROOT in "${DRIFTED_ROOTS[@]}"; do
-        echo "  - ${ROOT}"
-    done
-    echo ""
-    echo "These roots may need to be reapplied to match the current codebase."
+if [ "${DRIFT_DETECTED_COUNT}" -eq 0 ] && [ "${ERROR_COUNT}" -eq 0 ]; then
+    echo "✅ No drift in any root"
+    exit 0
+fi
 
-    # Send custom EventBridge event with drift details
-    echo ""
-    echo "Sending drift notification to EventBridge..."
+echo "⚠️  ATTENTION REQUIRED:"
+echo "${DRIFTED_ROOTS_LIST}"
+echo ""
+echo "Sending drift notification to EventBridge..."
 
-    # Build drifted roots list as formatted string for Slack message
-    DRIFTED_ROOTS_LIST=""
-    for ROOT in "${DRIFTED_ROOTS[@]}"; do
-        DRIFTED_ROOTS_LIST="${DRIFTED_ROOTS_LIST}- ${ROOT}"$'\n'
-    done
-    # Remove trailing newline
-    DRIFTED_ROOTS_LIST="${DRIFTED_ROOTS_LIST%$'\n'}"
+# The notification text depends on whether roots drifted, failed to plan, or
+# both, so it is built here and the EventBridge template only passes it on.
+if [ "${ERROR_COUNT}" -eq 0 ]; then
+    TITLE=":warning: Terraform Drift Detected: ${DEPLOYMENT_NAME}"
+    SUMMARY="${DRIFT_DETECTED_COUNT} out of ${TOTAL_ROOTS} Terraform roots in the ${DEPLOYMENT_NAME} deployment differ from the code on main:"
+    NEXT_STEP="Reapply the affected Terraform roots to bring infrastructure back in line with the IaC definitions: \`make ${DEPLOYMENT_NAME}_apply_all\`"
+elif [ "${DRIFT_DETECTED_COUNT}" -eq 0 ]; then
+    TITLE=":x: Terraform Drift Check Failed: ${DEPLOYMENT_NAME}"
+    SUMMARY="The drift check could not plan ${ERROR_COUNT} out of ${TOTAL_ROOTS} Terraform roots in the ${DEPLOYMENT_NAME} deployment, so it has not checked them for drift:"
+    NEXT_STEP="Read the build log for the plan errors. Nothing needs reapplying until the check can plan these roots."
+else
+    TITLE=":warning: Terraform Drift Detected: ${DEPLOYMENT_NAME}"
+    SUMMARY="${DRIFT_DETECTED_COUNT} out of ${TOTAL_ROOTS} Terraform roots in the ${DEPLOYMENT_NAME} deployment differ from the code on main, and ${ERROR_COUNT} could not be planned:"
+    NEXT_STEP="Apply the roots that differ one at a time, for example \`make ${DEPLOYMENT_NAME} ${FIRST_DRIFTED_ROOT} apply\`. \`make ${DEPLOYMENT_NAME}_apply_all\` would also run the roots that could not be planned. Read the build log for those."
+fi
 
-    # Create EventBridge event
-    DETAIL_JSON=$(jq -n \
-        --arg deployment "${DEPLOYMENT_NAME}" \
-        --arg buildArn "${CODEBUILD_BUILD_ARN}" \
-        --arg driftedRoots "$DRIFTED_ROOTS_LIST" \
-        --argjson driftCount "${DRIFT_DETECTED_COUNT}" \
-        --argjson missingCount "${MISSING_SHA_COUNT}" \
-        --argjson totalCount "${TOTAL_ROOTS}" \
-        '{
+# The whole description is one event field. EventBridge does not escape values
+# inside a quoted template string, and resource addresses contain quotes.
+DESCRIPTION="${SUMMARY}"$'\n\n'"${DRIFTED_ROOTS_LIST}"
+
+DETAIL_JSON=$(jq -n \
+    --arg deployment "${DEPLOYMENT_NAME}" \
+    --arg buildArn "${CODEBUILD_BUILD_ARN}" \
+    --arg title "${TITLE}" \
+    --arg description "${DESCRIPTION}" \
+    --arg nextStep "${NEXT_STEP}" \
+    --arg driftedRoots "${DRIFTED_ROOTS_LIST}" \
+    --argjson driftCount "${DRIFT_DETECTED_COUNT}" \
+    --argjson errorCount "${ERROR_COUNT}" \
+    --argjson totalCount "${TOTAL_ROOTS}" \
+    '{
         "deployment-name": $deployment,
         "build-arn": $buildArn,
         "drift-status": "FAILED",
+        "title": $title,
+        "description": $description,
+        "next-step": $nextStep,
         "drifted-roots": $driftedRoots,
         "drift-count": $driftCount,
-        "missing-sha-count": $missingCount,
+        "error-count": $errorCount,
         "total-roots": $totalCount
-      }')
+    }')
 
-    cat >/tmp/drift-event.json <<EOF
-[
-  {
-    "DetailType": "Terraform Drift Detection Result",
-    "Source": "custom",
-    "Resources": [
-      "${CODEBUILD_BUILD_ARN}"
-    ],
-    "Detail": $(echo "$DETAIL_JSON" | jq -c @json)
-  }
-]
-EOF
+ENTRIES=$(jq -n \
+    --arg buildArn "${CODEBUILD_BUILD_ARN}" \
+    --arg detail "${DETAIL_JSON}" \
+    '[{
+        "DetailType": "Terraform Drift Detection Result",
+        "Source": "custom",
+        "Resources": [$buildArn],
+        "Detail": $detail
+    }]')
 
-    # Send event to EventBridge
-    aws events put-events --entries "$(cat /tmp/drift-event.json)"
-    echo "Drift notification sent."
+aws events put-events --entries "${ENTRIES}"
+echo "Drift notification sent."
 
-    exit 2
-else
-    echo "✅ All roots are up to date!"
-    exit 0
-fi
+exit 2

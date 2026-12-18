@@ -21,14 +21,6 @@ locals {
     }
 
     phases = {
-      install = {
-        commands = [
-          # renovate: datasource=github-releases depName=tmccombs/hcl2json depType=tools
-          "HCL2JSON_VERSION=\"v0.6.9\"",
-          "GOBIN=/usr/local/bin go install github.com/tmccombs/hcl2json@$${HCL2JSON_VERSION}",
-          "hcl2json --version"
-        ]
-      }
       build = {
         commands = [
           file("${path.module}/drift-detection.sh")
@@ -41,9 +33,9 @@ locals {
 resource "aws_codebuild_project" "drift_check" {
   #checkov:skip=CKV_AWS_147:Amazon Managed SSE is sufficient
   name          = "drift-check-${var.deployment_name}"
-  description   = "Detects drift in Terraform roots for ${var.deployment_name} deployment"
+  description   = "Plans each Terraform root in the ${var.deployment_name} deployment and reports any that differ from the code"
   service_role  = aws_iam_role.codebuild.arn
-  build_timeout = 15
+  build_timeout = 30
 
   source {
     type      = "NO_SOURCE"
@@ -62,7 +54,7 @@ resource "aws_codebuild_project" "drift_check" {
   }
 
   environment {
-    compute_type = "BUILD_GENERAL1_SMALL"
+    compute_type = "BUILD_GENERAL1_MEDIUM"
     image        = "aws/codebuild/amazonlinux-x86_64-standard:6.0"
     type         = "LINUX_CONTAINER"
 

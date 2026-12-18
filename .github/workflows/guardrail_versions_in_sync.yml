@@ -6,7 +6,6 @@ on:
       - ".mise.toml"
       - ".pre-commit-config.yaml"
       - ".github/workflows/reusable-lint-workflows.yml"
-      - "infra/modules/drift-detection/main.tf"
       - "**/.ruby-version"
       - "support/pipeline-visualiser/Dockerfile"
       - "support/check-versions-in-sync.sh"
@@ -50,13 +49,6 @@ jobs:
                 sed: '^tflint *= *"([^"]+)".*'
               - file: .pre-commit-config.yaml
                 yq: '.repos[].hooks[] | select(.id == "tflint") | .additional_dependencies[] | select(test("^github.com/terraform-linters/tflint@v")) | sub("^.*@", "")'
-
-          - tool: hcl2json
-            places:
-              - file: .mise.toml
-                sed: '^hcl2json *= *"([^"]+)".*'
-              - file: infra/modules/drift-detection/main.tf
-                sed: '.*HCL2JSON_VERSION=[^v]*(v[0-9.]+).*'
 
           - tool: jactionlint
             places:
