@@ -13,8 +13,13 @@ phases:
       - set -e
       - uname -a
       - mkdir -p "${TF_PLUGIN_CACHE_DIR}"
-      - curl "https://releases.hashicorp.com/terraform/${TERRAFORM_VERSION}/terraform_${TERRAFORM_VERSION}_linux_amd64.zip" -o "terraform-${TERRAFORM_VERSION}.zip"
-      - unzip "terraform-${TERRAFORM_VERSION}.zip"
+      # Take the version from the checkout so it always matches the
+      # required_version in the roots being applied.
+      - export TERRAFORM_VERSION=$(< "${CODEBUILD_SRC_DIR}/.terraform-version")
+      - curl --fail --location --silent --show-error "https://releases.hashicorp.com/terraform/${TERRAFORM_VERSION}/terraform_${TERRAFORM_VERSION}_linux_amd64.zip" -O
+      - export SHA256_SUM=$(curl --fail --location --silent --show-error "https://releases.hashicorp.com/terraform/${TERRAFORM_VERSION}/terraform_${TERRAFORM_VERSION}_SHA256SUMS" | grep "terraform_${TERRAFORM_VERSION}_linux_amd64.zip$")
+      - echo "${SHA256_SUM}" | sha256sum --check --status -
+      - unzip "terraform_${TERRAFORM_VERSION}_linux_amd64.zip"
       - mv terraform /usr/local/bin/terraform
     finally:
       - terraform --version

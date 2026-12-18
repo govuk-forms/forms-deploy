@@ -1,10 +1,6 @@
-data "local_file" "terraform_version" {
-  filename = "${path.module}/../../../.terraform-version"
-}
 locals {
   environment_variables = {
-    "ENVIRONMENT"       = var.environment
-    "TERRAFORM_VERSION" = trimspace(data.local_file.terraform_version.content)
+    "ENVIRONMENT" = var.environment
   }
 
   deploy_directory = {
