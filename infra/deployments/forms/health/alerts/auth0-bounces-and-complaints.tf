@@ -35,7 +35,8 @@ EOF
   }
   treat_missing_data = "notBreaching"
 
-  alarm_actions = [local.alert_severity.eu_west_2.info]
+  actions_enabled = var.enable_alert_actions
+  alarm_actions   = [local.alert_severity.eu_west_2.info]
 }
 
 resource "aws_cloudwatch_metric_alarm" "auth0_ses_bounces_and_complaints_queue_contains_message" {
@@ -72,5 +73,6 @@ EOF
   }
   treat_missing_data = "notBreaching"
 
-  alarm_actions = [local.alert_severity.eu_west_2.info]
+  actions_enabled = var.enable_alert_actions
+  alarm_actions   = [local.alert_severity.eu_west_2.info]
 }

@@ -50,3 +50,8 @@ variable "eventbridge_dead_letter_queue_url" {
   description = "The EventBridge dead letter queue URL where failed invocations are sent"
   type        = string
 }
+
+variable "enable_alert_actions" {
+  description = "Whether alarms in this module send notifications"
+  type        = bool
+}
