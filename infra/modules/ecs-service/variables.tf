@@ -269,3 +269,35 @@ variable "healthcheck" {
   description = "The health check configuration for the ECS task. If not provided, the task will not have a health check configured."
   default     = null
 }
+
+variable "service_connect" {
+  type = object({
+    namespace_arn = string
+    server = optional(object({
+      discovery_name                    = string
+      ingress_port                      = number
+      allowed_client_security_group_ids = list(string)
+    }))
+  })
+  description = <<EOF
+Joins the service to an ECS Service Connect namespace, so it can call servers in the namespace by name. If null, the service doesn't use Service Connect.
+
+namespace_arn: The ARN of the Cloud Map namespace to join.
+server: If set, other services in the namespace can call this one at http://<discovery_name>.
+  discovery_name: The name clients use to call this service.
+  ingress_port: The port the Service Connect proxy listens on. It differs from container_port so that load balancer traffic still reaches the app directly.
+  allowed_client_security_group_ids: Security groups whose tasks may call this service through the proxy.
+EOF
+  default     = null
+
+  validation {
+    condition     = try(var.service_connect.server.ingress_port, null) != var.container_port
+    error_message = "service_connect.server.ingress_port must differ from container_port, so that load balancer traffic bypasses the Service Connect proxy."
+  }
+}
+
+variable "additional_security_group_ids" {
+  type        = list(string)
+  description = "Security groups to attach to the service's tasks as well as the one this module creates"
+  default     = []
+}
