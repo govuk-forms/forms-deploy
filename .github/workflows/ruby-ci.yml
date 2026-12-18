@@ -63,7 +63,7 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v7.0.1
       - name: Install Ruby and gems at root
-        uses: ruby/setup-ruby@v1.348.0
+        uses: ruby/setup-ruby@v1.349.0
         with:
           bundler-cache: true
           ruby-version: ${{needs.setup.outputs.ruby-version}}
@@ -89,7 +89,7 @@ jobs:
           install_args: hcl2json
 
       - name: "Install Ruby and gems in ${{matrix.spec_target}}"
-        uses: ruby/setup-ruby@v1.348.0
+        uses: ruby/setup-ruby@v1.349.0
         with:
           bundler-cache: true
           ruby-version: ${{needs.setup.outputs.ruby-version}}
