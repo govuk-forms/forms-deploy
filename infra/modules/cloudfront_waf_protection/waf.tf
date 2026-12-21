@@ -117,7 +117,7 @@ resource "aws_wafv2_web_acl" "this" {
 
   rule {
     name     = "allow_egress_ips_of_${var.environment_name}_env"
-    priority = 10
+    priority = 70
 
     action {
       allow {}
@@ -142,7 +142,7 @@ resource "aws_wafv2_web_acl" "this" {
     # header which can be spoofed and so is ineffective. We don't apply other rules as rules such as the XSS rule are
     # likely to return false positives for files.
     name     = "allow_file_upload_paths"
-    priority = 1
+    priority = 20
 
     action {
       allow {}
@@ -171,7 +171,7 @@ resource "aws_wafv2_web_acl" "this" {
 
   rule {
     name     = "AWSManagedRulesCommonRuleSet"
-    priority = 2
+    priority = 30
 
     override_action {
       none {}
@@ -202,7 +202,7 @@ resource "aws_wafv2_web_acl" "this" {
 
   rule {
     name     = "AWS-AWSManagedRulesAmazonIpReputationList"
-    priority = 5
+    priority = 40
 
     override_action {
       none {}
@@ -232,7 +232,7 @@ resource "aws_wafv2_web_acl" "this" {
 
   rule {
     name     = "AWS-AWSManagedRulesKnownBadInputsRuleSet"
-    priority = 6
+    priority = 50
     override_action {
       none {}
     }
@@ -251,7 +251,7 @@ resource "aws_wafv2_web_acl" "this" {
 
   rule {
     name     = "BlockOversizeBody"
-    priority = 7
+    priority = 60
 
     action {
       block {}
@@ -293,7 +293,7 @@ resource "aws_wafv2_web_acl" "this" {
 
   rule {
     name     = "AWS-AWSManagedRulesAntiDDoSRuleSet"
-    priority = 15
+    priority = 80
 
     override_action {
       none {}
@@ -367,7 +367,7 @@ resource "aws_wafv2_web_acl" "this" {
 
   rule {
     name     = "OriginIPBlock"
-    priority = 0
+    priority = 10
 
     action {
       block {}
