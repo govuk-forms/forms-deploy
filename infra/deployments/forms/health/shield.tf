@@ -169,17 +169,18 @@ resource "aws_cloudwatch_metric_alarm" "cloudfront_total_error_rate" {
   comparison_operator = "GreaterThanOrEqualToThreshold"
   evaluation_periods  = 1
   metric_name         = "TotalErrorRate"
-  namespace           = "AWS/Cloudfront"
+  namespace           = "AWS/CloudFront"
   period              = 60
   statistic           = "Average"
   threshold           = 100
   treat_missing_data  = "notBreaching"
-  actions_enabled     = true
+  actions_enabled     = var.environmental_settings.enable_alert_actions
   alarm_actions       = [data.terraform_remote_state.forms_environment.outputs.zendesk_alert_us_east_1_topic_arn]
   ok_actions          = [data.terraform_remote_state.forms_environment.outputs.zendesk_alert_us_east_1_topic_arn]
 
   dimensions = {
-    DistributionId = local.cloudfront_arn
+    DistributionId = data.terraform_remote_state.forms_environment.outputs.cloudfront_distribution_id
+    Region         = "Global"
   }
 }
 
