@@ -18,7 +18,7 @@
   internalChecksFilter: "strict",
   // So a schedule slot doesn't move an hour when the clocks change.
   timezone: "Europe/London",
-  dependencyDashboard: true,
+  dependencyDashboard: { enabled: true },
   prConcurrentLimit: 5,
   // The default of two an hour delays a dashboard tick on top of the concurrent
   // limit.
@@ -62,10 +62,10 @@
     // Docker Hub images keep the age check. If Renovate can't get their dates,
     // the update waits under "Pending Status Checks" in the dashboard.
 
-    // Renovate only updates one GitHub Action, jdx/jactionlint, so that it moves
+    // Renovate only updates one GitHub Action, jdx/arbitre, so that it moves
     // with the other jactionlint pins. This disables the rest; Dependabot
     // updates those.
-    { matchManagers: ["github-actions"], matchPackageNames: ["!jdx/jactionlint"], enabled: false },
+    { matchManagers: ["github-actions"], matchPackageNames: ["!jdx/arbitre"], enabled: false },
 
     // Dependabot owns the providers until we have seen how Renovate treats the
     // lock files, which list five platforms.

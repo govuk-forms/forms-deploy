@@ -10,7 +10,7 @@
     // the versions-in-sync check passes.
     { matchPackageNames: ["terraform-linters/tflint"], groupName: "tflint", addLabels: ["tools"] },
     { matchPackageNames: ["checkov"], groupName: "checkov", addLabels: ["tools"] },
-    { matchPackageNames: ["jdx/jactionlint"], groupName: "jactionlint", addLabels: ["tools"] },
+    { matchPackageNames: ["jdx/arbitre"], groupName: "jactionlint", addLabels: ["tools"] },
     {
       matchPackageNames: ["tmccombs/hcl2json"],
       groupName: "hcl2json",

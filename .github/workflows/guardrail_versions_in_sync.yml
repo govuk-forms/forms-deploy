@@ -63,9 +63,9 @@ jobs:
               - file: .mise.toml
                 sed: '^jactionlint *= *"([^"]+)".*'
               - file: .pre-commit-config.yaml
-                yq: '.repos[] | select(.repo == "https://github.com/jdx/jactionlint") | (.rev // "")'
+                yq: '.repos[] | select(.repo == "https://github.com/jdx/arbitre") | (.rev // "")'
               - file: .github/workflows/reusable-lint-workflows.yml
-                sed: '.*uses: jdx\/jactionlint@(v[0-9.]+).*'
+                sed: '.*uses: jdx\/arbitre@(v[0-9.]+).*'
 
           - tool: Ruby
             places:
