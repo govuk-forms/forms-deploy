@@ -137,7 +137,7 @@ resource "aws_route53_health_check" "product_page" {
   count = var.environmental_settings.enable_shield_advanced_healthchecks ? 1 : 0
 
   failure_threshold = "3"
-  fqdn              = "product-page.${var.root_domain}"
+  fqdn              = "www.${var.root_domain}"
   port              = 443
   request_interval  = "30"
   resource_path     = "/up"
@@ -169,17 +169,18 @@ resource "aws_cloudwatch_metric_alarm" "cloudfront_total_error_rate" {
   comparison_operator = "GreaterThanOrEqualToThreshold"
   evaluation_periods  = 1
   metric_name         = "TotalErrorRate"
-  namespace           = "AWS/Cloudfront"
+  namespace           = "AWS/CloudFront"
   period              = 60
   statistic           = "Average"
   threshold           = 100
   treat_missing_data  = "notBreaching"
-  actions_enabled     = true
+  actions_enabled     = var.environmental_settings.enable_alert_actions && var.environmental_settings.enable_shield_advanced_healthchecks
   alarm_actions       = [data.terraform_remote_state.forms_environment.outputs.zendesk_alert_us_east_1_topic_arn]
   ok_actions          = [data.terraform_remote_state.forms_environment.outputs.zendesk_alert_us_east_1_topic_arn]
 
   dimensions = {
-    DistributionId = local.cloudfront_arn
+    DistributionId = data.terraform_remote_state.forms_environment.outputs.cloudfront_distribution_id
+    Region         = "Global"
   }
 }
 
@@ -190,6 +191,19 @@ resource "aws_route53_health_check" "cloudfront_total_error_rate" {
   cloudwatch_alarm_name           = aws_cloudwatch_metric_alarm.cloudfront_total_error_rate.alarm_name
   cloudwatch_alarm_region         = "us-east-1"
   insufficient_data_health_status = "Healthy"
+
+  # Route 53 keeps its own copy of the alarm's settings and only refreshes it
+  # when the health check is updated.
+  triggers = {
+    namespace           = aws_cloudwatch_metric_alarm.cloudfront_total_error_rate.namespace
+    metric_name         = aws_cloudwatch_metric_alarm.cloudfront_total_error_rate.metric_name
+    dimensions          = jsonencode(aws_cloudwatch_metric_alarm.cloudfront_total_error_rate.dimensions)
+    statistic           = aws_cloudwatch_metric_alarm.cloudfront_total_error_rate.statistic
+    period              = aws_cloudwatch_metric_alarm.cloudfront_total_error_rate.period
+    evaluation_periods  = aws_cloudwatch_metric_alarm.cloudfront_total_error_rate.evaluation_periods
+    threshold           = aws_cloudwatch_metric_alarm.cloudfront_total_error_rate.threshold
+    comparison_operator = aws_cloudwatch_metric_alarm.cloudfront_total_error_rate.comparison_operator
+  }
 
   lifecycle {
     create_before_destroy = true
@@ -238,7 +252,7 @@ resource "aws_route53_health_check" "aggregated" {
   count = var.environmental_settings.enable_shield_advanced_healthchecks ? 1 : 0
 
   type                   = "CALCULATED"
-  child_health_threshold = 4
+  child_health_threshold = 5
   child_healthchecks = concat([
     aws_route53_health_check.admin[0].id,
     aws_route53_health_check.product_page[0].id,
