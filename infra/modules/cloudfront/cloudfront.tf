@@ -136,7 +136,7 @@ resource "aws_cloudfront_distribution" "main" {
   custom_error_response {
     error_code         = 504
     response_page_path = "/cloudfront/error.html"
-    response_code      = 200
+    response_code      = 504
   }
 
   ordered_cache_behavior {
