@@ -293,6 +293,10 @@ resource "aws_route53_health_check" "aggregated" {
     aws_route53_health_check.cloudfront_total_error_rate[0].id,
     aws_route53_health_check.ddos_detection[0].id
   ], [for _, alarm in aws_route53_health_check.healthy_hosts : alarm.id])
+
+  tags = {
+    Name = "shield-system-health"
+  }
 }
 
 resource "aws_shield_protection_health_check_association" "system_health" {
