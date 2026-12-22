@@ -18,7 +18,7 @@
   internalChecksFilter: "strict",
   // So a schedule slot doesn't move an hour when the clocks change.
   timezone: "Europe/London",
-  dependencyDashboard: true,
+  dependencyDashboard: { enabled: true },
   prConcurrentLimit: 5,
   // The default of two an hour delays a dashboard tick on top of the concurrent
   // limit.
