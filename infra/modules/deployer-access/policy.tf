@@ -26,6 +26,7 @@ data "aws_iam_policy_document" "forms_infra_1" {
     data.aws_iam_policy_document.firehose.json,
     data.aws_iam_policy_document.guardduty.json,
     data.aws_iam_policy_document.s3tables.json,
+    data.aws_iam_policy_document.servicediscovery.json,
   ]
 }
 
@@ -1247,6 +1248,34 @@ data "aws_iam_policy_document" "secretsmanager" {
       "arn:aws:secretsmanager:eu-west-2:${var.account_id}:secret:rds-db-credentials/cluster-*"
     ]
     sid = "ManageRdsDbCredentialSecrets"
+  }
+}
+
+data "aws_iam_policy_document" "servicediscovery" {
+  #checkov:skip=CKV_AWS_356:Cloud Map doesn't support resource-level permissions when creating namespaces
+  statement {
+    actions = [
+      "servicediscovery:CreateHttpNamespace",
+    ]
+    effect = "Allow"
+    resources = [
+      "*"
+    ]
+    sid = "CreateServiceConnectNamespaces"
+  }
+
+  statement {
+    actions = [
+      "servicediscovery:DeleteNamespace",
+      "servicediscovery:UpdateHttpNamespace",
+      "servicediscovery:TagResource",
+      "servicediscovery:UntagResource",
+    ]
+    effect = "Allow"
+    resources = [
+      "arn:aws:servicediscovery:eu-west-2:${var.account_id}:namespace/*"
+    ]
+    sid = "ManageServiceConnectNamespaces"
   }
 }
 

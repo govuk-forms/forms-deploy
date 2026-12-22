@@ -185,6 +185,8 @@ variable "forms_runner_settings" {
     govuk_one_login_base_url                                        = string
     queue_worker_capacity                                           = string
     disable_builtin_solidqueue_worker                               = bool
+    # Calls the forms-admin API through ECS Service Connect instead of the internal load balancer
+    call_forms_admin_through_service_connect = optional(bool, false)
   })
 }
 

@@ -43,7 +43,7 @@ module "forms_runner" {
   memory                                             = var.forms_runner_settings.memory
   min_capacity                                       = var.forms_runner_settings.min_capacity
   max_capacity                                       = var.forms_runner_settings.max_capacity
-  api_base_url                                       = "http://admin.internal.${var.root_domain}"
+  api_base_url                                       = var.forms_runner_settings.call_forms_admin_through_service_connect ? "http://forms-admin" : "http://admin.internal.${var.root_domain}"
   admin_base_url                                     = "https://admin.${var.root_domain}"
   product_page_base_url                              = "https://www.${var.root_domain}"
   runner_base_url                                    = "https://submit.${var.root_domain}"
@@ -83,4 +83,9 @@ module "forms_runner" {
   queue_worker_capacity                              = var.forms_runner_settings.queue_worker_capacity
   disable_builtin_solidqueue_worker                  = var.forms_runner_settings.disable_builtin_solidqueue_worker
   kinesis_subscription_role_arn                      = data.terraform_remote_state.account.outputs.kinesis_subscription_role_arn
+
+  service_connect_namespace_arn = data.terraform_remote_state.forms_environment.outputs.service_connect_namespace_arn
+  service_connect_client_security_group_ids = [
+    data.terraform_remote_state.forms_environment.outputs.forms_admin_service_connect_clients_security_group_id,
+  ]
 }

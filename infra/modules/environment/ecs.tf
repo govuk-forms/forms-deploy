@@ -7,6 +7,22 @@ resource "aws_ecs_cluster" "forms" {
   }
 }
 
+# Services in this namespace can call each other by name through ECS Service Connect
+resource "aws_service_discovery_http_namespace" "forms" {
+  name        = "forms-${var.env_name}"
+  description = "ECS Service Connect namespace for GOV.UK Forms"
+}
+
+# Tasks in this security group can call forms-admin through Service Connect.
+# It's created here, rather than by either app, so that neither app's
+# Terraform depends on the other's.
+resource "aws_security_group" "forms_admin_service_connect_clients" {
+  #checkov:skip=CKV2_AWS_5:Attached to the forms-runner ECS service
+  name        = "forms-admin-service-connect-clients-${var.env_name}"
+  description = "Tasks allowed to call forms-admin through Service Connect"
+  vpc_id      = aws_vpc.forms.id
+}
+
 
 ## ECS Events Role
 ## This is a common role used by EventBridge to run ECS tasks. Only needs to be created once per account.

@@ -122,3 +122,11 @@ output "ecs_cluster_name" {
 output "ecs_events_role_arn" {
   value = aws_iam_role.ecs_events.arn
 }
+
+output "service_connect_namespace_arn" {
+  value = aws_service_discovery_http_namespace.forms.arn
+}
+
+output "forms_admin_service_connect_clients_security_group_id" {
+  value = aws_security_group.forms_admin_service_connect_clients.id
+}
