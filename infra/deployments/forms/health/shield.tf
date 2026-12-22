@@ -257,6 +257,29 @@ resource "aws_route53_health_check" "ddos_detection" {
   }
 }
 
+resource "aws_cloudwatch_metric_alarm" "ddos_attack_requests" {
+  provider            = aws.us-east-1
+  alarm_name          = "ddos_attack_requests"
+  alarm_description   = "The WAF Anti-DDoS rule group has detected an application layer DDoS event on CloudFront"
+  comparison_operator = "GreaterThanThreshold"
+  evaluation_periods  = 1
+  metric_name         = "DDoSAttackRequests"
+  namespace           = "AWS/WAFV2"
+  period              = 300
+  statistic           = "Sum"
+  threshold           = 0
+  treat_missing_data  = "notBreaching" # WAF only reports this metric during an event
+
+  actions_enabled = var.environmental_settings.enable_alert_actions
+  alarm_actions   = [data.terraform_remote_state.forms_environment.outputs.zendesk_alert_us_east_1_topic_arn]
+  ok_actions      = [data.terraform_remote_state.forms_environment.outputs.zendesk_alert_us_east_1_topic_arn]
+
+  dimensions = {
+    Resource     = local.cloudfront_arn
+    ResourceType = "CF"
+  }
+}
+
 resource "aws_route53_health_check" "healthy_hosts" {
   for_each = module.alerts.healthy_host_count_alarms
 
