@@ -137,7 +137,7 @@ resource "aws_route53_health_check" "product_page" {
   count = var.environmental_settings.enable_shield_advanced_healthchecks ? 1 : 0
 
   failure_threshold = "3"
-  fqdn              = "product-page.${var.root_domain}"
+  fqdn              = "www.${var.root_domain}"
   port              = 443
   request_interval  = "30"
   resource_path     = "/up"
