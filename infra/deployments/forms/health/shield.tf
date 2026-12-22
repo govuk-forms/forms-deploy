@@ -244,12 +244,25 @@ resource "aws_route53_health_check" "ddos_detection" {
 }
 
 resource "aws_route53_health_check" "healthy_hosts" {
-  for_each = module.alerts.healthy_host_count_alarm_names
+  for_each = module.alerts.healthy_host_count_alarms
 
   type                            = "CLOUDWATCH_METRIC"
-  cloudwatch_alarm_name           = each.value
+  cloudwatch_alarm_name           = each.value.alarm_name
   cloudwatch_alarm_region         = "eu-west-2"
   insufficient_data_health_status = "Healthy"
+
+  # Route 53 keeps its own copy of the alarm's settings and only refreshes it
+  # when the health check is updated.
+  triggers = {
+    namespace           = each.value.namespace
+    metric_name         = each.value.metric_name
+    dimensions          = jsonencode(each.value.dimensions)
+    statistic           = each.value.statistic
+    period              = each.value.period
+    evaluation_periods  = each.value.evaluation_periods
+    threshold           = each.value.threshold
+    comparison_operator = each.value.comparison_operator
+  }
 }
 
 resource "aws_route53_health_check" "aggregated" {
