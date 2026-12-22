@@ -220,10 +220,15 @@ resource "aws_cloudwatch_metric_alarm" "ddos_detection" {
   period              = 300
   statistic           = "Sum"
   threshold           = 0
+  treat_missing_data  = "notBreaching" # Outside of an event, Shield only reports this metric once a day
 
   actions_enabled = true
   alarm_actions   = [data.terraform_remote_state.forms_environment.outputs.zendesk_alert_us_east_1_topic_arn]
   ok_actions      = [data.terraform_remote_state.forms_environment.outputs.zendesk_alert_us_east_1_topic_arn]
+
+  dimensions = {
+    ResourceArn = local.cloudfront_arn
+  }
 }
 
 resource "aws_route53_health_check" "ddos_detection" {
@@ -234,18 +239,44 @@ resource "aws_route53_health_check" "ddos_detection" {
   cloudwatch_alarm_region         = "us-east-1"
   insufficient_data_health_status = "Healthy"
 
+  # Route 53 keeps its own copy of the alarm's settings and only refreshes it
+  # when the health check is updated.
+  triggers = {
+    namespace           = aws_cloudwatch_metric_alarm.ddos_detection.namespace
+    metric_name         = aws_cloudwatch_metric_alarm.ddos_detection.metric_name
+    dimensions          = jsonencode(aws_cloudwatch_metric_alarm.ddos_detection.dimensions)
+    statistic           = aws_cloudwatch_metric_alarm.ddos_detection.statistic
+    period              = aws_cloudwatch_metric_alarm.ddos_detection.period
+    evaluation_periods  = aws_cloudwatch_metric_alarm.ddos_detection.evaluation_periods
+    threshold           = aws_cloudwatch_metric_alarm.ddos_detection.threshold
+    comparison_operator = aws_cloudwatch_metric_alarm.ddos_detection.comparison_operator
+  }
+
   lifecycle {
     create_before_destroy = true
   }
 }
 
 resource "aws_route53_health_check" "healthy_hosts" {
-  for_each = module.alerts.healthy_host_count_alarm_names
+  for_each = module.alerts.healthy_host_count_alarms
 
   type                            = "CLOUDWATCH_METRIC"
-  cloudwatch_alarm_name           = each.value
+  cloudwatch_alarm_name           = each.value.alarm_name
   cloudwatch_alarm_region         = "eu-west-2"
   insufficient_data_health_status = "Healthy"
+
+  # Route 53 keeps its own copy of the alarm's settings and only refreshes it
+  # when the health check is updated.
+  triggers = {
+    namespace           = each.value.namespace
+    metric_name         = each.value.metric_name
+    dimensions          = jsonencode(each.value.dimensions)
+    statistic           = each.value.statistic
+    period              = each.value.period
+    evaluation_periods  = each.value.evaluation_periods
+    threshold           = each.value.threshold
+    comparison_operator = each.value.comparison_operator
+  }
 }
 
 resource "aws_route53_health_check" "aggregated" {
