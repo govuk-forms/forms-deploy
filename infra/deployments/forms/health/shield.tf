@@ -282,8 +282,10 @@ resource "aws_route53_health_check" "healthy_hosts" {
 resource "aws_route53_health_check" "aggregated" {
   count = var.environmental_settings.enable_shield_advanced_healthchecks ? 1 : 0
 
-  type                   = "CALCULATED"
-  child_health_threshold = 5
+  type = "CALCULATED"
+  # Unhealthy when any 2 of the 8 checks fail. If one app goes down, we only
+  # expect its endpoint and healthy host checks to fail.
+  child_health_threshold = 7
   child_healthchecks = concat([
     aws_route53_health_check.admin[0].id,
     aws_route53_health_check.product_page[0].id,
