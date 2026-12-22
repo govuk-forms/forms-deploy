@@ -6,7 +6,7 @@ module "waf_protection" {
   send_logs_to_cyber            = var.send_logs_to_cyber
   kinesis_subscription_role_arn = var.kinesis_subscription_role_arn
   anti_ddos_exempt_uri_regular_expressions = [
-    "^/up$",
-    "^/api(/.*)?$",
+    "^[^/]+/up$",
+    "^[^/]+/api(/.*)?$",
   ]
 }

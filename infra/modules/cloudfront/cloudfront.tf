@@ -42,8 +42,8 @@ module "cloudfront_waf_protection" {
   rate_limit_bypass_cidrs       = var.rate_limit_bypass_cidrs
   kinesis_subscription_role_arn = var.kinesis_subscription_role_arn
   anti_ddos_exempt_uri_regular_expressions = [
-    "^/up$",
-    "^/api(/.*)?$",
+    "^[^/]+/up$",
+    "^[^/]+/api(/.*)?$",
   ]
 
   providers = {
