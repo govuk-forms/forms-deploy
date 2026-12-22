@@ -18,7 +18,7 @@ updates:
           - "*"
     ignore:
       # Renovate updates this together with the other jactionlint pins.
-      - dependency-name: "jdx/jactionlint"
+      - dependency-name: "jdx/arbitre"
 
   # Maintain Ruby dependencies
   - package-ecosystem: "bundler"

@@ -17,7 +17,7 @@ hcl2json = "v0.6.9"
 # Keep in step with the jactionlint pins in .pre-commit-config.yaml and the
 # action in .github/workflows/reusable-lint-workflows.yml. The annotation is
 # there because Renovate's mise manager would drop the v.
-# renovate: datasource=github-releases depName=jdx/jactionlint depType=tools
+# renovate: datasource=github-releases depName=jdx/arbitre depType=tools
 jactionlint = "v2.7.2"
 # Keep in step with the tflint pin in .pre-commit-config.yaml. The annotation is
 # there because Renovate's mise manager would drop the v.
