@@ -43,4 +43,5 @@ module "forms_admin" {
   cloudfront_secret                 = data.terraform_remote_state.forms_environment.outputs.cloudfront_secret
   kinesis_subscription_role_arn     = data.terraform_remote_state.account.outputs.kinesis_subscription_role_arn
   assets_bucket_name                = data.terraform_remote_state.forms_environment.outputs.assets_bucket_name
+  webhook_signing_kms_key_arn       = data.terraform_remote_state.forms_environment.outputs.webhook_signing_kms_key_arn
 }

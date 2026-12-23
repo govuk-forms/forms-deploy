@@ -71,6 +71,13 @@ data "aws_iam_policy_document" "ecs_task_role_permissions" {
       var.confirmation_bounces_and_complaints_kms_key_arn,
     ]
   }
+
+  statement {
+    sid       = "GenerateWebhookSigningSecrets"
+    actions   = ["kms:GenerateMac"]
+    resources = [var.webhook_signing_kms_key_arn]
+    effect    = "Allow"
+  }
 }
 
 module "ecs_service" {
@@ -213,6 +220,10 @@ module "ecs_service" {
     {
       name  = "SETTINGS__AWS__CONFIRMATION_EMAIL_BOUNCES_AND_COMPLAINTS_SQS_QUEUE_NAME",
       value = var.confirmation_bounces_and_complaints_sqs_queue_name
+    },
+    {
+      name  = "SETTINGS__AWS__WEBHOOK_SIGNING_KMS_KEY_ID",
+      value = var.webhook_signing_kms_key_arn
     },
     {
       name  = "SETTINGS__SES_SUBMISSION_EMAIL__FROM_EMAIL_ADDRESS",
