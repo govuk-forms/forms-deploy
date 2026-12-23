@@ -39,7 +39,7 @@ jobs:
         uses: actions/checkout@v7.0.1
 
       - name: Initialise mise and cache `hcl2json`
-        uses: jdx/mise-action@v5.6.1
+        uses: jdx/mise-action@v5.6.2
         with:
           install_args: hcl2json
 
@@ -84,7 +84,7 @@ jobs:
         uses: actions/checkout@v7.0.1
 
       - name: Set up hcl2json
-        uses: jdx/mise-action@v5.6.1
+        uses: jdx/mise-action@v5.6.2
         with:
           install_args: hcl2json
 
