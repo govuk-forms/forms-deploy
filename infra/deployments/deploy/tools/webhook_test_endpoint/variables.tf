@@ -27,3 +27,8 @@ variable "listener_rule_priority" {
   type        = number
   description = "The priority of the endpoint's listener rule. It must be unique on the listener"
 }
+
+variable "alarm_topic_arn" {
+  type        = string
+  description = "The ARN of the SNS topic to notify if the endpoint gets much more traffic than testing would send"
+}

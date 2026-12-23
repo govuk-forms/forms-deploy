@@ -9,6 +9,9 @@ It runs as a Lambda behind the tools ALB, and logs to the
 days. Only the first 4 KB of each request body is logged. Requests can contain
 submission data, so in production only send test forms to it.
 
+If it gets more than 500 requests in an hour, an alarm notifies the infra
+notifications channel, as the token may have leaked.
+
 ## Getting the URL
 
 The URL includes a secret token. Requests without it get the ALB's default

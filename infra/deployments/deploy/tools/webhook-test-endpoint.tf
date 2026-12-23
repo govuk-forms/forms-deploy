@@ -7,4 +7,6 @@ module "webhook_test_endpoint" {
   alb_zone_id            = aws_lb.alb.zone_id
   alb_listener_arn       = aws_lb_listener.listener.arn
   listener_rule_priority = 200
+
+  alarm_topic_arn = module.chatbot_well_known.infra_notifications_topic_arn
 }
