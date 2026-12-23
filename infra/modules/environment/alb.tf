@@ -83,17 +83,10 @@ data "aws_ec2_managed_prefix_list" "cloudfront" {
 }
 
 resource "aws_security_group" "alb" {
-  name        = "alb-${var.env_name}"
+  name = "alb-${var.env_name}"
+  # This is out of date, but changing it would replace the security group.
   description = "Allows public inbound on 443 and outbound to VPC"
   vpc_id      = aws_vpc.forms.id
-
-  ingress {
-    description = "Port 443 from public"
-    from_port   = 443
-    to_port     = 443
-    protocol    = "tcp"
-    cidr_blocks = ["0.0.0.0/0"]
-  }
 
   ingress {
     description     = "Port 443 from CloudFront"
