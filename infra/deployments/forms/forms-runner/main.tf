@@ -73,6 +73,7 @@ module "forms_runner" {
   alb_listener_arn                                   = data.terraform_remote_state.forms_environment.outputs.alb_main_listener_arn
   internal_alb_listener_arn                          = data.terraform_remote_state.forms_environment.outputs.internal_alb_listener_arn
   cloudfront_secret                                  = data.terraform_remote_state.forms_environment.outputs.cloudfront_secret
+  webhook_signing_kms_key_arn                        = data.terraform_remote_state.forms_environment.outputs.webhook_signing_kms_key_arn
   send_logs_to_cyber                                 = var.send_logs_to_cyber
   submission_bounces_and_complaints_sqs_queue_name   = data.terraform_remote_state.forms_ses.outputs.submission_email_bounces_and_complaints_queue_name
   submission_deliveries_sqs_queue_name               = data.terraform_remote_state.forms_ses.outputs.submission_email_successful_deliveries_queue_name
