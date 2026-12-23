@@ -24,7 +24,7 @@ resource "aws_ecs_task_definition" "traefik" {
       ]
 
       environment = [],
-      image       = "public.ecr.aws/docker/library/traefik:v3.8.1"
+      image       = "public.ecr.aws/docker/library/traefik:v3.8.2"
       essential   = true,
       portMappings = [
         {
