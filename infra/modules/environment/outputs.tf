@@ -91,6 +91,10 @@ output "assets_bucket_name" {
   value = module.cloudfront[0].assets_bucket_name
 }
 
+output "webhook_signing_kms_key_arn" {
+  value = aws_kms_key.webhook_signing.arn
+}
+
 output "eventbridge_dead_letter_queue_arn" {
   value = aws_sqs_queue.event_bridge_dlq.arn
 }
