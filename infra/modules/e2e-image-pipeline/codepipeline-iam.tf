@@ -1,6 +1,14 @@
 data "aws_caller_identity" "current" {}
 
+module "github_connection_access" {
+  source         = "../github-connection-access"
+  connection_arn = var.codestar_connection_arn
+  repositories   = [module.github_repositories.e2e_tests]
+}
+
 data "aws_iam_policy_document" "main_permissions" {
+  source_policy_documents = [module.github_connection_access.policy_json]
+
   statement {
     actions = [
       "logs:PutLogEvents",
@@ -16,20 +24,6 @@ data "aws_iam_policy_document" "main_permissions" {
       module.docker_build.arn
     ]
     effect = "Allow"
-  }
-  statement {
-    actions = [
-      "codestar-connections:UseConnection",
-      "codestar-connections:GetConnection",
-      "codestar-connections:ListConnections"
-    ]
-    resources = [var.codestar_connection_arn]
-    effect    = "Allow"
-  }
-  statement {
-    actions   = ["codecommit:Get*", "codecommit:Describe*"]
-    resources = [var.codestar_connection_arn]
-    effect    = "Allow"
   }
 
   statement {

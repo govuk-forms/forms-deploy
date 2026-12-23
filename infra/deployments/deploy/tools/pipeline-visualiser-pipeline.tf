@@ -110,6 +110,7 @@ module "pipeline_visualiser_docker_build" {
   docker_password_parameter_path = "/docker/password"
   artifact_store_arn             = module.pipeline_visualiser_artifact_bucket.arn
   codestar_connection_arn        = var.codestar_connection_arn
+  source_repository              = module.github_repositories.deploy
   ecr_repository_url             = data.terraform_remote_state.deploy_ecr.outputs.pipeline_visualiser_ecr_repository_url
 }
 
@@ -151,8 +152,16 @@ resource "aws_iam_role_policy" "pipeline_visualiser_deployer_policy" {
   policy = data.aws_iam_policy_document.pipeline_visualiser_deployer.json
 }
 
+module "github_connection_access" {
+  source         = "../../../modules/github-connection-access"
+  connection_arn = var.codestar_connection_arn
+  repositories   = [module.github_repositories.deploy]
+}
+
 data "aws_iam_policy_document" "pipeline_visualiser_deployer" {
   #checkov:skip=CKV_AWS_356:There are "*" resources for legitimate reasons
+  source_policy_documents = [module.github_connection_access.policy_json]
+
   statement {
     actions   = ["cloudwatch:*", "logs:*"]
     resources = ["arn:aws:logs:eu-west-2:${data.aws_caller_identity.current.account_id}:log-group:codebuild/*"]
@@ -166,21 +175,6 @@ data "aws_iam_policy_document" "pipeline_visualiser_deployer" {
       module.pipeline_visualiser_generate_container_image_defs.arn,
     ]
     effect = "Allow"
-  }
-
-  statement {
-    actions = [
-      "codestar-connections:UseConnection",
-      "codestar-connections:GetConnection",
-      "codestar-connections:ListConnections"
-    ]
-    resources = [var.codestar_connection_arn]
-    effect    = "Allow"
-  }
-  statement {
-    actions   = ["codecommit:Get*", "codecommit:Describe*", "codecommit:GitPull"]
-    resources = [var.codestar_connection_arn]
-    effect    = "Allow"
   }
 
   statement {

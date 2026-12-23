@@ -75,6 +75,11 @@ variable "codestar_connection_arn" {
   description = "the arn of the github connection to use"
 }
 
+variable "source_repository" {
+  type        = string
+  description = "The repository, as owner/name, that the build clones through the connection"
+}
+
 variable "extra_env_vars" {
   type        = list(map(string))
   description = "Additional environment variables to set in the container"
