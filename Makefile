@@ -217,6 +217,7 @@ spec:
 	(cd support/pipeline-visualiser; bundle install; bundle exec rspec;)
 	(cd infra/deployments/forms/pipelines/pipeline-invoker; bundle install; bundle exec rspec;)
 	(cd infra/modules/analytics/lambda; bundle install; bundle exec rspec;)
+	(cd infra/deployments/deploy/tools/webhook_test_endpoint/lambda; bundle install; bundle exec rspec;)
 
 .PHONY: tflint
 tflint:

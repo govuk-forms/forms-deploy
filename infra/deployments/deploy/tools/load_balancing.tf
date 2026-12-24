@@ -1,6 +1,7 @@
 locals {
   alb_certificate_sans = [
-    "pipelines.tools.forms.service.gov.uk"
+    "pipelines.tools.forms.service.gov.uk",
+    "webhooks.tools.forms.service.gov.uk",
   ]
   #The AWS managed account for the ALB, see: https://docs.aws.amazon.com/elasticloadbalancing/latest/application/enable-access-logging.html
   aws_lb_account_id = "652711504416"
