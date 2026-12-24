@@ -44,5 +44,5 @@ variable "kinesis_subscription_role_arn" {
 variable "anti_ddos_exempt_uri_regular_expressions" {
   description = "Regular expressions matching URIs that cannot handle the WAF Challenge action (e.g. API endpoints). Requests to these paths can only be blocked by the DDoSRequests rule, not challenged, during a DDoS event."
   type        = list(string)
-  default     = ["^/up$"]
+  default     = ["^[^/]+/up$"]
 }
