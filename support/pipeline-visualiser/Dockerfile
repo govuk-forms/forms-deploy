@@ -1,4 +1,4 @@
-FROM ruby:3.4.13-alpine3.24@sha256:9010b7942739e483ab8e359eae1190ea10af21cf7476daa41ece6f896dc8e02a
+FROM ruby:3.4.13-alpine3.25@sha256:9dcabcff41be1383e226da7504827406e535d3b694763881608240759dc68cdc
 
 RUN apk update
 RUN apk upgrade --available
