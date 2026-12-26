@@ -73,6 +73,6 @@ repos:
   # Keep in step with the jactionlint pins in .mise.toml and the action in
   # .github/workflows/reusable-lint-workflows.yml.
   - repo: https://github.com/jdx/jactionlint
-    rev: v2.7.1
+    rev: v3.1.0
     hooks:
       - id: jactionlint
