@@ -108,3 +108,9 @@ https://github.com/govuk-forms/forms-team/wiki/Deploying-to-production%3a-Terraf
 ### Pipeline Visualiser
 
 https://pipelines.tools.forms.service.gov.uk/
+
+### Webhook test endpoint
+
+An endpoint in the deploy account for testing sending webhooks. See
+[its README](infra/deployments/deploy/tools/webhook_test_endpoint/README.md)
+for how to get its URL and use it.

@@ -1,0 +1,10 @@
+# frozen_string_literal: true
+
+source "https://rubygems.org"
+
+# The handler only uses the standard library, so these gems are only used to
+# run the specs and are not packaged with the function
+group :development, :test do
+  gem "rspec", "~> 3.13"
+  gem "rubocop-govuk", "~> 5.2"
+end
