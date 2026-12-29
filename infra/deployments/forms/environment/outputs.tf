@@ -63,6 +63,10 @@ output "assets_bucket_name" {
   value = module.environment.assets_bucket_name
 }
 
+output "webhook_signing_kms_key_arn" {
+  value = module.environment.webhook_signing_kms_key_arn
+}
+
 output "eventbridge_dead_letter_queue_arn" {
   value = module.environment.eventbridge_dead_letter_queue_arn
 }
