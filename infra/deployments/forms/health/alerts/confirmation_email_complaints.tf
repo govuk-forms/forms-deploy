@@ -22,6 +22,7 @@ EOF
 
   treat_missing_data = "notBreaching"
 
-  alarm_actions = [local.alert_severity.eu_west_2.info]
-  ok_actions    = [local.alert_severity.eu_west_2.info]
+  actions_enabled = var.enable_alert_actions
+  alarm_actions   = [local.alert_severity.eu_west_2.info]
+  ok_actions      = [local.alert_severity.eu_west_2.info]
 }

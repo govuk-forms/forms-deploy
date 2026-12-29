@@ -42,5 +42,6 @@ resource "aws_cloudwatch_metric_alarm" "event_bridge_dlq_delivery_alarm" {
 
   treat_missing_data = "notBreaching"
 
-  alarm_actions = [local.chatbot_alerts_channel_sns_topic]
+  actions_enabled = var.enable_alert_actions
+  alarm_actions   = [local.chatbot_alerts_channel_sns_topic]
 }
