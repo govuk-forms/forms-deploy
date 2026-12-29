@@ -140,9 +140,34 @@ resource "aws_wafv2_web_acl" "this" {
       # Stop processing
     }
 
+    # Webhook requests leave through the same NAT gateways, but their URLs are chosen by form creators, so they must
+    # go through the same rules as any other request. forms-runner sends a webhook-id header with every webhook.
     statement {
-      ip_set_reference_statement {
-        arn = aws_wafv2_ip_set.system_egress_ips.arn
+      and_statement {
+        statement {
+          ip_set_reference_statement {
+            arn = aws_wafv2_ip_set.system_egress_ips.arn
+          }
+        }
+        statement {
+          not_statement {
+            statement {
+              size_constraint_statement {
+                comparison_operator = "GT"
+                size                = 0
+                field_to_match {
+                  single_header {
+                    name = "webhook-id"
+                  }
+                }
+                text_transformation {
+                  priority = 0
+                  type     = "NONE"
+                }
+              }
+            }
+          }
+        }
       }
     }
 
