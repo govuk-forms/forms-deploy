@@ -50,7 +50,7 @@ variable "memory" {
 variable "image" {
   description = "The Grafana container image"
   type        = string
-  default     = "docker.io/grafana/grafana:13.4.0"
+  default     = "docker.io/grafana/grafana:13.4.1"
 }
 
 variable "github_allowed_organizations" {
