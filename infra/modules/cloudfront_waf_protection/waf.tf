@@ -162,7 +162,7 @@ resource "aws_wafv2_web_acl" "this" {
 
     action {
       allow {}
-      # Stop processing - no WAF rules are applied
+      # Stop processing - no later WAF rules are applied
     }
 
     statement {
@@ -309,7 +309,7 @@ resource "aws_wafv2_web_acl" "this" {
 
   rule {
     name     = "AWS-AWSManagedRulesAntiDDoSRuleSet"
-    priority = 80
+    priority = 15
 
     override_action {
       none {}
