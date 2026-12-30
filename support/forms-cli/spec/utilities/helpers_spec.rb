@@ -5,25 +5,33 @@ require "utilities/helpers"
 describe Helpers do
   let(:dummy_class) { Class.new { include Helpers } }
 
-  describe ".aws_authenticated?" do
-    context "when not authenticated" do
-      it "returns false and prints warning to stdout" do
-        result = nil
-        expect { result = dummy_class.new.aws_authenticated? }.to output(/You must be authenticated/).to_stdout
-        expect(result).to be false
+  describe "#ensure_aws_authenticated!" do
+    let(:sts) { Aws::STS::Client.new(stub_responses: true) }
+
+    before do
+      allow(Aws::STS::Client).to receive(:new).and_return(sts)
+    end
+
+    [
+      ["the credentials have expired", "ExpiredToken"],
+      ["there are no credentials", Aws::Errors::MissingCredentialsError.new],
+      ["there is no region", Aws::Errors::MissingRegionError.new],
+      ["the login session has expired", Aws::Errors::InvalidLoginToken.new],
+    ].each do |description, error|
+      context "when #{description}" do
+        it "prints a warning to stderr and exits with a failure status" do
+          sts.stub_responses(:get_caller_identity, error)
+
+          expect { dummy_class.new.ensure_aws_authenticated! }
+            .to output(/You must be authenticated/).to_stderr
+            .and raise_error(an_instance_of(SystemExit).and(having_attributes(status: 1)))
+        end
       end
     end
 
     context "when authenticated" do
-      it "returns true" do
-        stub_const("ENV",
-                   {
-                     "AWS_ACCESS_KEY_ID" => "test_key_id",
-                     "AWS_REGION" => "test_region",
-                     "AWS_SESSION_TOKEN" => "test_token",
-                     "AWS_SECRET_ACCESS_KEY" => "test_secret_key",
-                   })
-        expect(dummy_class.new.aws_authenticated?).to be true
+      it "does not exit" do
+        expect { dummy_class.new.ensure_aws_authenticated! }.not_to raise_error
       end
     end
   end

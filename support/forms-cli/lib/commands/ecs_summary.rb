@@ -12,7 +12,7 @@ class EcsSummary
   def run
     parse_options
 
-    return unless aws_authenticated?
+    ensure_aws_authenticated!
 
     @environment = fetch_environment
     @ecs = Aws::ECS::Client.new

@@ -11,7 +11,8 @@ class DataApi
   def run
     @options = {}
     parse_options
-    return unless aws_authenticated? && valid_options?
+    ensure_aws_authenticated!
+    return unless valid_options?
 
     @connection = DataApiConnection.new(fetch_environment, @options[:database], @options[:cluster], @options[:user])
 
