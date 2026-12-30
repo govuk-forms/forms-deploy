@@ -215,14 +215,25 @@ resource "aws_ecs_service" "queue_worker" {
   launch_type      = "FARGATE"
   platform_version = "1.4.0"
 
+  deployment_circuit_breaker {
+    enable   = true
+    rollback = true
+  }
+
   lifecycle {
     prevent_destroy = true # ECS services cannot be destructively replaced without downtime. This helps to avoid accidentally doing so.
   }
 
   network_configuration {
     subnets          = var.private_subnet_ids
-    security_groups  = [aws_security_group.queue_worker.id]
+    security_groups  = concat([aws_security_group.queue_worker.id], var.service_connect_client_security_group_ids)
     assign_public_ip = false
+  }
+
+  # The worker calls the forms-admin API too, so it joins as a client
+  service_connect_configuration {
+    enabled   = true
+    namespace = var.service_connect_namespace_arn
   }
 }
 
