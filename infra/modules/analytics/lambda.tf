@@ -21,7 +21,7 @@ resource "aws_lambda_function" "transform" {
   description   = "Puts form submission log events from CloudWatch Logs to the submission events Firehose stream"
   role          = aws_iam_role.transform_lambda.arn
 
-  runtime                        = "ruby3.4"
+  runtime                        = "ruby4.0"
   handler                        = "transform.handler"
   reserved_concurrent_executions = 10
   timeout                        = 30
