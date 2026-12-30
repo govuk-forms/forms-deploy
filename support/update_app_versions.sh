@@ -173,6 +173,11 @@ fi
 
 NEW_NODEJS_VERSION="$(get_new_nodejs_version)"
 
+if [ -z "$NEW_NODEJS_VERSION" ]; then
+  echo "Could not find the Node.js version for Alpine ${NEW_ALPINE_VERSION}, aborting" >&2
+  exit 1
+fi
+
 echo "Updating to ${DOCKER_BASE_IMAGE}"
 echo "ALPINE_VERSION=$NEW_ALPINE_VERSION"
 echo "RUBY_VERSION=$NEW_RUBY_VERSION"
