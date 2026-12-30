@@ -2,7 +2,15 @@ module "other_accounts" {
   source = "../all-accounts"
 }
 
+module "github_connection_access" {
+  source         = "../github-connection-access"
+  connection_arn = var.codestar_connection_arn
+  repositories   = [var.source_repository]
+}
+
 data "aws_iam_policy_document" "codebuild" {
+  source_policy_documents = [module.github_connection_access.policy_json]
+
   statement {
     actions = [
       "logs:PutLogEvents",
@@ -14,20 +22,6 @@ data "aws_iam_policy_document" "codebuild" {
       "arn:aws:logs:eu-west-2:${data.aws_caller_identity.current.account_id}:log-group:codebuild/${var.project_name}:*"
     ]
     effect = "Allow"
-  }
-  statement {
-    actions = [
-      "codestar-connections:UseConnection",
-      "codestar-connections:GetConnection",
-      "codestar-connections:ListConnections"
-    ]
-    resources = [var.codestar_connection_arn]
-    effect    = "Allow"
-  }
-  statement {
-    actions   = ["codecommit:Get*", "codecommit:Describe*", "codecommit:GitPull"]
-    resources = [var.codestar_connection_arn]
-    effect    = "Allow"
   }
   statement {
     actions = [
