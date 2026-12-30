@@ -39,9 +39,9 @@ resource "aws_cloudwatch_event_target" "send_drift_failure_to_sns" {
     input_paths = {
       deployment_name = "$.detail.deployment-name"
       build_arn       = "$.detail.build-arn"
-      drifted_roots   = "$.detail.drifted-roots"
-      drift_count     = "$.detail.drift-count"
-      total_count     = "$.detail.total-roots"
+      title           = "$.detail.title"
+      description     = "$.detail.description"
+      next_step       = "$.detail.next-step"
       region          = "$.region"
     }
     input_template = <<EOF
@@ -50,15 +50,15 @@ resource "aws_cloudwatch_event_target" "send_drift_failure_to_sns" {
   "source": "custom",
   "content": {
     "textType": "client-markdown",
-    "title": ":warning: Terraform Drift Detected: <deployment_name>",
-    "description": "Drift has been detected in the <deployment_name> deployment.\n\n<drift_count> out of <total_count> Terraform roots have changes that need to be applied:\n\n<drifted_roots>\n\nPlease review the drift detection logs and reapply the affected roots.",
+    "title": <title>,
+    "description": <description>,
     "keywords": [
       "drift-detection",
       "<deployment_name>",
       "terraform"
     ],
     "nextSteps": [
-      "Reapply the affected Terraform roots to bring infrastructure back in line with the IaC definitions: `make <deployment_name>_apply_all`",
+      <next_step>,
       "Visit https://<region>.console.aws.amazon.com/codesuite/codebuild/projects/drift-check-<deployment_name>/history?region=<region> to review the drift detection build logs."
     ]
   }

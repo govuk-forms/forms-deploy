@@ -44,7 +44,7 @@ usage() {
     cat <<EOF >&2
 Usage: $0 -a <action> -d <deployment> -e <environment> [-r <terraform_root>] [-l <lock_id>]
 
-Actions: apply|init|plan|validate|unlock|shell|clear-plugin-cache
+Actions: apply|init|plan|drift-plan|validate|unlock|shell|clear-plugin-cache
 
 This helper script invokes Terraform in the correct manner, given the deployment,
 environment, and root. It encodes the different arguments required for different
@@ -118,6 +118,12 @@ pre_init() {
 }
 
 tf_init() {
+    # Drift checks pass "locked" so provider versions stay at what the lock file records
+    local upgrade_arg="-upgrade"
+    if [ "${1:-}" = "locked" ]; then
+        upgrade_arg=""
+    fi
+
     extra_args=""
 
     if [ "${deployment}" == "forms" ]; then
@@ -133,7 +139,7 @@ tf_init() {
         -chdir="${src_dir}" \
         init \
         -reconfigure \
-        -upgrade \
+        ${upgrade_arg} \
         ${extra_args}
 }
 
@@ -226,6 +232,28 @@ tf_unlock() {
         "${lock_id}"
 }
 
+# Plan without taking the state lock, writing the plan to DRIFT_PLAN_FILE.
+# Exits with terraform's detailed exit code: 0 no changes, 1 error, 2 changes.
+# No locking, so a drift check never needs write access to the state bucket.
+drift_plan() {
+    : "${DRIFT_PLAN_FILE:?DRIFT_PLAN_FILE must be set for drift-plan}"
+    local rc=0
+
+    extra_args="$(_build_terraform_vars_file_args)"
+    # shellcheck disable=SC2086
+    terraform \
+        -chdir="${src_dir}" \
+        plan \
+        -lock=false \
+        -input=false \
+        -no-color \
+        -detailed-exitcode \
+        -out="${DRIFT_PLAN_FILE}" \
+        ${extra_args} || rc=$?
+
+    exit "${rc}"
+}
+
 # Run post-apply tasks including AWS Shield subscription and hook scripts
 post_apply() {
     # Run AWS Shield subscription for account deployments
@@ -293,6 +321,12 @@ plan)
     tf_plan_apply "plan"
     ;;
 
+drift-plan)
+    # Skips the pre-apply hook: a drift check must not run repo scripts with credentials
+    validate_terraform
+    tf_init locked
+    drift_plan
+    ;;
 validate)
     validate_terraform
     tf_validate

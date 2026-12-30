@@ -28,25 +28,6 @@ data "aws_iam_policy_document" "codebuild" {
     effect    = "Allow"
   }
 
-  # SSM Parameter Store permissions - read only
-  statement {
-    actions = [
-      "ssm:DescribeParameters",
-    ]
-    resources = ["*"]
-    effect    = "Allow"
-  }
-
-  statement {
-    actions = [
-      "ssm:GetParameter",
-    ]
-    resources = [
-      "arn:aws:ssm:${local.aws_region}:${local.aws_account_id}:parameter/terraform/last_applied/${var.deployment_name}/*"
-    ]
-    effect = "Allow"
-  }
-
   # EventBridge permissions to send custom events
   statement {
     actions = [
@@ -65,6 +46,14 @@ resource "aws_iam_policy" "codebuild" {
 
 resource "aws_iam_role_policy_attachment" "codebuild" {
   policy_arn = aws_iam_policy.codebuild.arn
+  role       = aws_iam_role.codebuild.id
+}
+
+# Terraform refreshes every resource in the root when it plans. This is the
+# same policy the engineer readonly roles use, and the plans are run with
+# -lock=false so the role needs no write access to the state bucket.
+resource "aws_iam_role_policy_attachment" "codebuild_readonly" {
+  policy_arn = "arn:aws:iam::aws:policy/ReadOnlyAccess"
   role       = aws_iam_role.codebuild.id
 }
 
