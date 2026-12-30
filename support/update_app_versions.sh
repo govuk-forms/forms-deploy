@@ -3,12 +3,22 @@
 # This script updates the Ruby and Docker Alpine Versions for each app in the
 # necessary places to make updating simpler.
 #
-# Change the NEW_RUBY_VERSION and or the DOCKER_ALPINE_VERSION to the desired
-# new version and then run the script. It will create a branch, make the
-# necessary updates, commit the changes and push to Github for you to raise a
-# PR.
+# Run it from the support directory with the versions to update to. It will
+# create a branch, make the necessary updates, commit the changes and push to
+# Github for you to raise a PR.
+#
+# Usage: ./update_app_versions.sh RUBY_VERSION ALPINE_VERSION
+# For example: ./update_app_versions.sh 3.4.13 3.24
 
 set -e
+
+if [ "$#" -ne 2 ]; then
+  echo "Usage: $0 RUBY_VERSION ALPINE_VERSION" >&2
+  exit 2
+fi
+
+NEW_RUBY_VERSION="$1"
+NEW_ALPINE_VERSION="$2"
 
 # Check that Docker is running
 if ! docker info > /dev/null 2>&1 ; then
@@ -17,10 +27,6 @@ if ! docker info > /dev/null 2>&1 ; then
     info here: https://www.docker.com/products/docker-desktop/"
     exit 1
 fi
-
-# Update these values as necessary and then run the script
-NEW_RUBY_VERSION="3.4.13"
-NEW_ALPINE_VERSION="3.24"
 
 # Constants that should not need to be updated
 APPS=(forms-admin forms-runner forms-product-page forms-e2e-tests)
