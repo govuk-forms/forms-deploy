@@ -40,6 +40,28 @@ append_commit_msg () {
   GIT_COMMIT_MSG_APPEND+="$*"
 }
 
+# Anything already staged would end up in the commit, and so could changes left
+# by a run that failed part way.
+check_no_uncommitted_changes () {
+  local APP CHANGES FOUND_CHANGES=false
+
+  for APP in "${APPS[@]}"; do
+    CHANGES="$(git -C "../../${APP}" status --porcelain --untracked-files=no)"
+
+    if [ -n "$CHANGES" ]; then
+      echo "${APP} has uncommitted changes:" >&2
+      echo "$CHANGES" >&2
+      FOUND_CHANGES=true
+    fi
+  done
+
+  if [ "$FOUND_CHANGES" = true ]; then
+    echo "Discard any changes left by a failed run of this script, commit or stash" >&2
+    echo "anything else, and try again" >&2
+    exit 1
+  fi
+}
+
 # Checks out main branch and pulls latests. Then creates a new
 # branch for the updates. If the branch already exists it continues
 # on and uses it.
@@ -166,6 +188,8 @@ commit_changes () {
 }
 
 # Main script begins here
+check_no_uncommitted_changes
+
 NEW_DOCKER_IMAGE_DIGEST="$(get_new_docker_image_digest)"
 DOCKER_BASE_IMAGE="${DOCKER_IMAGE_NAME}:${DOCKER_IMAGE_TAG}@${NEW_DOCKER_IMAGE_DIGEST}"
 
