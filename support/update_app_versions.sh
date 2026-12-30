@@ -62,6 +62,23 @@ check_no_uncommitted_changes () {
   fi
 }
 
+# Runs Ruby in a directory with the new .ruby-version, so that this works with
+# any version manager. The directory is next to the apps, not in this repo, so
+# that it doesn't pick up mise settings that the apps don't have.
+check_ruby_installed () {
+  local TEMP_DIR INSTALLED_RUBY_VERSION
+
+  TEMP_DIR="$(mktemp -d ../../ruby-version-check.XXXXXX)"
+  echo "$NEW_RUBY_VERSION" > "${TEMP_DIR}/.ruby-version"
+  INSTALLED_RUBY_VERSION="$(cd "$TEMP_DIR" && ruby -e 'puts RUBY_VERSION')" || true
+  rm -r "$TEMP_DIR"
+
+  if [ "$INSTALLED_RUBY_VERSION" != "$NEW_RUBY_VERSION" ]; then
+    echo "Ruby ${NEW_RUBY_VERSION} is not installed. Install it and try again" >&2
+    exit 1
+  fi
+}
+
 # Checks out main branch and pulls latests. Then creates a new
 # branch for the updates. If the branch already exists it continues
 # on and uses it.
@@ -189,6 +206,7 @@ commit_changes () {
 
 # Main script begins here
 check_no_uncommitted_changes
+check_ruby_installed
 
 NEW_DOCKER_IMAGE_DIGEST="$(get_new_docker_image_digest)"
 DOCKER_BASE_IMAGE="${DOCKER_IMAGE_NAME}:${DOCKER_IMAGE_TAG}@${NEW_DOCKER_IMAGE_DIGEST}"
