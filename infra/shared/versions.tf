@@ -15,7 +15,7 @@ terraform {
     }
     auth0 = {
       source  = "auth0/auth0"
-      version = "1.65.0"
+      version = "1.66.0"
     }
     random = {
       source  = "hashicorp/random"
