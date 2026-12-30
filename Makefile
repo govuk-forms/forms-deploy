@@ -71,8 +71,8 @@ $(INTEGRATION_TF_ROOTS):
 ##
 aws_credentials_available:
 	@if [ "${CODEBUILD_CI}" = false ]; then \
-		if [ -z "${AWS_SESSION_TOKEN}" ]; then \
-		 	>&2 echo "'AWS_SESSION_TOKEN' was not found among your environment variables. Make sure you've assumed a role in the AWS account you're targetting."; \
+		if ! aws sts get-caller-identity >/dev/null; then \
+		 	>&2 echo "No working AWS credentials were found. Make sure you've assumed a role in the AWS account you're targetting."; \
 		 	false; \
 	 	fi; \
  	else \
