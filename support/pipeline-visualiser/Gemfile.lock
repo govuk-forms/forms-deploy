@@ -18,11 +18,11 @@ GEM
       activesupport (>= 5.2)
     ast (2.4.3)
     aws-eventstream (1.4.1)
-    aws-partitions (1.1325.0)
-    aws-sdk-codepipeline (1.134.0)
-      aws-sdk-core (~> 3, >= 3.276.0)
+    aws-partitions (1.1329.0)
+    aws-sdk-codepipeline (1.136.0)
+      aws-sdk-core (~> 3, >= 3.278.0)
       aws-sigv4 (~> 1.5)
-    aws-sdk-core (3.277.0)
+    aws-sdk-core (3.279.0)
       aws-eventstream (~> 1, >= 1.4.1)
       aws-partitions (~> 1, >= 1.992.0)
       aws-sigv4 (~> 1.9)
@@ -72,7 +72,7 @@ GEM
       rack (>= 3)
     rainbow (3.1.1)
     regexp_parser (2.13.4)
-    rexml (3.5.1)
+    rexml (3.5.3)
     rspec (3.13.2)
       rspec-core (~> 3.13.0)
       rspec-expectations (~> 3.13.0)
@@ -148,7 +148,7 @@ PLATFORMS
 DEPENDENCIES
   activesupport (~> 8.1)
   activesupport-duration-human_string (~> 1.0)
-  aws-sdk-codepipeline (~> 1.134)
+  aws-sdk-codepipeline (~> 1.136)
   concurrent-ruby
   libxml-ruby (~> 6.0.0)
   puma (~> 8.2)
@@ -162,9 +162,9 @@ CHECKSUMS
   activesupport-duration-human_string (1.0.0) sha256=42925e91f41c2d2ed7ef45b2c56e56630d111ce07e27038c8373552197bd8321
   ast (2.4.3) sha256=954615157c1d6a382bc27d690d973195e79db7f55e9765ac7c481c60bdb4d383
   aws-eventstream (1.4.1) sha256=ceb6a99c61df4bb00344e54aed0351574beca24f87a0d1487d1d2ed80929ce96
-  aws-partitions (1.1325.0) sha256=ba6162ac9c95514030c51e822cf42a7efd185e4e82b8e11b824193ca72e61095
-  aws-sdk-codepipeline (1.134.0) sha256=f97abad0cb349b52103764ac880861afa4d39ef71b4008291ce62628337ca591
-  aws-sdk-core (3.277.0) sha256=ca7416bdbf39c72360c18e44c316989a7c4b0655916e6cf661631417f0be42da
+  aws-partitions (1.1329.0) sha256=98bf88d1211cc3878a23d57d63d2856a55211432ae0d750a73d7a8b43b8852b1
+  aws-sdk-codepipeline (1.136.0) sha256=6b8767166fee09e9f300b4a0aa70a49239d6ce75012b969850e1cab1b3cd8dc3
+  aws-sdk-core (3.279.0) sha256=a7726f7826240611df27c9592f5363700004a939312ca993699a7c783f7519d9
   aws-sigv4 (1.12.1) sha256=6973ff95cb0fd0dc58ba26e90e9510a2219525d07620c8babeb70ef831826c00
   base64 (0.3.0) sha256=27337aeabad6ffae05c265c450490628ef3ebd4b67be58257393227588f5a97b
   bigdecimal (4.1.4) sha256=786b23cdc1f7d300c68400d618781cf8c812a5eceb657e7792774569a8cae593
@@ -194,7 +194,7 @@ CHECKSUMS
   rackup (2.3.1) sha256=6c79c26753778e90983761d677a48937ee3192b3ffef6bc963c0950f94688868
   rainbow (3.1.1) sha256=039491aa3a89f42efa1d6dec2fc4e62ede96eb6acd95e52f1ad581182b79bc6a
   regexp_parser (2.13.4) sha256=1d0547814f57e6f00946957bd0ca201bc42f42cfb08eee89df60998aedcd8a3b
-  rexml (3.5.1) sha256=4403168ff667e7506ed1f325a5ac4da95ba674fd340c578635337ef84571c4fc
+  rexml (3.5.3) sha256=ba00c7031849b0b8a9f5d950da713c806fef2aee7e74e8f44f1320d9b261d510
   rspec (3.13.2) sha256=206284a08ad798e61f86d7ca3e376718d52c0bc944626b2349266f239f820587
   rspec-core (3.13.6) sha256=a8823c6411667b60a8bca135364351dda34cd55e44ff94c4be4633b37d828b2d
   rspec-expectations (3.13.5) sha256=33a4d3a1d95060aea4c94e9f237030a8f9eae5615e9bd85718fe3a09e4b58836
