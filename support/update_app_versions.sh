@@ -72,9 +72,12 @@ get_new_docker_image_digest () {
 update_ruby_version () {
   local OLD_RUBY_VERSION
 
-  OLD_RUBY_VERSION="$(tr -d ' ' < .ruby-version)"
+  # Gemfile.lock is updated last, so .ruby-version can be ahead of it if an
+  # earlier run failed
+  OLD_RUBY_VERSION="$(sed -E -n 's/^ +ruby ([0-9.]+)(p[0-9]+)?$/\1/p' Gemfile.lock)"
 
-  if [ "$OLD_RUBY_VERSION" = "$NEW_RUBY_VERSION" ]; then
+  if [ "$OLD_RUBY_VERSION" = "$NEW_RUBY_VERSION" ] \
+    && [ "$(tr -d ' ' < .ruby-version)" = "$NEW_RUBY_VERSION" ]; then
     return
   fi
 
