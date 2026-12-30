@@ -46,8 +46,17 @@ append_commit_msg () {
 setup_git_branch () {
   git checkout main
   git pull
-  git branch "$GIT_BRANCH_NAME" || echo "Continuing with existing branch"
-  git checkout "$GIT_BRANCH_NAME"
+
+  # The branch on Github may have moved on since the last run, which would make
+  # the push fail
+  if git rev-parse --verify --quiet "origin/${GIT_BRANCH_NAME}" > /dev/null; then
+    echo "Continuing with existing branch from Github"
+    git checkout "$GIT_BRANCH_NAME"
+    git merge --ff-only "origin/${GIT_BRANCH_NAME}"
+  else
+    git branch "$GIT_BRANCH_NAME" || echo "Continuing with existing branch"
+    git checkout "$GIT_BRANCH_NAME"
+  fi
 
   GIT_COMMIT_MSG_APPEND=""
 }
@@ -136,10 +145,21 @@ update_dockerfile_base_image () {
 }
 
 commit_changes () {
-  echo "Committing changes"
-  git commit -S -m "${GIT_COMMIT_MSG}${GIT_COMMIT_MSG_APPEND}" \
-    && git push -u origin "${GIT_BRANCH_NAME}" \
-    || echo "There are no commits, perhaps you've already run this script?"
+  local NEW_COMMITS
+
+  if git diff --cached --quiet; then
+    echo "There are no changes to commit, perhaps you've already run this script?"
+  else
+    echo "Committing changes"
+    git commit -S -m "${GIT_COMMIT_MSG}${GIT_COMMIT_MSG_APPEND}"
+  fi
+
+  # Push even if there was nothing new to commit, in case an earlier run
+  # committed but failed to push
+  NEW_COMMITS="$(git rev-list main..HEAD)"
+  if [ -n "$NEW_COMMITS" ]; then
+    git push -u origin "${GIT_BRANCH_NAME}"
+  fi
 }
 
 # Main script begins here
