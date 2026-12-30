@@ -1,6 +1,5 @@
 require "activesupport-duration-human_string"
 require "json"
-require "ostruct"
 require "sinatra"
 require "yaml"
 
