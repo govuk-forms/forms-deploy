@@ -13,7 +13,7 @@ class PipelineSummary
     @options = { filter: "" }
     parse_options
 
-    return unless aws_authenticated?
+    ensure_aws_authenticated!
 
     @codepipeline = Aws::CodePipeline::Client.new({})
     print_summaries

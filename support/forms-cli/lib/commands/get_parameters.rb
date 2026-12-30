@@ -17,7 +17,8 @@ class GetParameters
     }
     parse_command_options
 
-    return unless aws_authenticated? && valid_options?
+    ensure_aws_authenticated!
+    return unless valid_options?
 
     @ssm = Aws::SSM::Client.new
 

@@ -17,12 +17,14 @@ module Helpers
     "production" => "forms.service.gov.uk",
   }.freeze
 
-  def aws_authenticated?
-    return true if expected_aws_environment_variable
-
-    puts "You must be authenticated to run this command. Use --help"\
-      " for further instructions".red
-    false
+  def ensure_aws_authenticated!
+    Aws::STS::Client.new.get_caller_identity({})
+  rescue Aws::Errors::ServiceError,
+         Aws::Errors::MissingCredentialsError,
+         Aws::Errors::MissingRegionError,
+         Aws::Errors::InvalidLoginToken => e
+    message = "You must be authenticated to run this command. Use --help for further instructions"
+    abort "#{message.red}\n#{e.message}"
   end
 
   def fetch_environment
@@ -45,14 +47,5 @@ module Helpers
     }.fetch app
 
     "#{subdomain}#{domain}"
-  end
-
-private
-
-  def expected_aws_environment_variable
-    !ENV["AWS_ACCESS_KEY_ID"].nil? &&
-      !ENV["AWS_REGION"].nil? &&
-      !ENV["AWS_SECRET_ACCESS_KEY"].nil? &&
-      !ENV["AWS_SESSION_TOKEN"].nil?
   end
 end

@@ -7,8 +7,12 @@ require_relative "../fixtures/rdsdataservice"
 
 describe DataApi do
   context "when not authenticated" do
-    it "prompts the user to authenticate" do
-      expect { described_class.new.run }.to output(/You must be authenticated/).to_stdout
+    it "prompts the user to authenticate and exits with a failure status" do
+      allow(Aws::STS::Client).to receive(:new).and_raise(Aws::Errors::MissingCredentialsError)
+
+      expect { described_class.new.run }
+        .to output(/You must be authenticated/).to_stderr
+        .and raise_error(an_instance_of(SystemExit).and(having_attributes(status: 1)))
     end
   end
 
@@ -26,7 +30,7 @@ describe DataApi do
       stub_const("ARGV", ["-d", "forms-admin", "-c", "cluster-name", "-s", "select * from testing;"])
 
       allow_any_instance_of(Helpers) # rubocop:todo RSpec/AnyInstance
-        .to receive_messages(aws_authenticated?: true, fetch_environment: "dev")
+        .to receive_messages(ensure_aws_authenticated!: nil, fetch_environment: "dev")
 
       allow(DataApiConnection)
         .to receive(:new)
