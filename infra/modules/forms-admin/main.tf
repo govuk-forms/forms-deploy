@@ -89,6 +89,13 @@ data "aws_iam_policy_document" "ecs_task_role_permissions" {
     resources = ["arn:aws:firehose:eu-west-2:${data.aws_caller_identity.current.account_id}:deliverystream/${local.form_snapshots_stream_name}"]
     effect    = "Allow"
   }
+
+  statement {
+    sid       = "GenerateWebhookSigningSecrets"
+    actions   = ["kms:GenerateMac"]
+    resources = [var.webhook_signing_kms_key_arn]
+    effect    = "Allow"
+  }
 }
 
 module "ecs_service" {
@@ -201,6 +208,10 @@ module "ecs_service" {
     {
       name  = "SETTINGS__ANALYTICS__FORM_SNAPSHOTS_STREAM_NAME",
       value = local.form_snapshots_stream_name
+    },
+    {
+      name  = "SETTINGS__AWS__WEBHOOK_SIGNING_KMS_KEY_ID",
+      value = var.webhook_signing_kms_key_arn
     },
   ]
 

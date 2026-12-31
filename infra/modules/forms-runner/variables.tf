@@ -254,3 +254,8 @@ variable "opentelemetry_head_sampler_ratio" {
   description = "Sampling ratio configuration in OpenTelemetry. This tells the Ruby SDK to sample spans such that only this ratio of traces gets exported. This assumes we are using a `TraceIdRatioBased` sampler. By default all spans are sampled"
   default     = "1"
 }
+
+variable "webhook_signing_kms_key_arn" {
+  type        = string
+  description = "The ARN of the KMS HMAC key used to generate webhook signing secrets"
+}

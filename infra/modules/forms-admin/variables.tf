@@ -189,3 +189,8 @@ variable "assets_bucket_name" {
   type        = string
   description = "The name of the S3 bucket that serves static assets, used for storing custom branding assets"
 }
+
+variable "webhook_signing_kms_key_arn" {
+  type        = string
+  description = "The ARN of the KMS HMAC key used to generate webhook signing secrets"
+}
