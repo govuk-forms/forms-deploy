@@ -32,7 +32,7 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v7.0.1
       - name: Initialise mise
-        uses: jdx/mise-action@v5.6.2
+        uses: jdx/mise-action@v5.7.0
         with:
           install: false
       - name: Determine Ruby version
@@ -40,7 +40,7 @@ jobs:
         run: |
           echo "RUBY_VERSION=$(mise current ruby)" >> "$GITHUB_OUTPUT"
       - name: Install Ruby and gems
-        uses: ruby/setup-ruby@v1.349.0
+        uses: ruby/setup-ruby@v1.351.0
         with:
           bundler-cache: true
           ruby-version: ${{steps.determine-ruby-version.outputs.RUBY_VERSION}}
